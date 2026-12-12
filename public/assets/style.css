@@ -194,3 +194,34 @@ nav{flex-wrap:wrap;display:none;position:absolute;left:0;right:0;top:100%;backgr
 .perf-env{display:grid;grid-template-columns:1fr 1fr;gap:10px 44px;padding-top:34px}.perf-env .lbl{grid-column:1/-1;margin-bottom:6px}
 .env strong{font-family:var(--serif);font-weight:500;font-size:2.6rem;color:#fff;display:flex;align-items:center;gap:10px;line-height:1.1}.env em{font-style:normal;color:var(--gold-l);font-size:1.8rem}.env span{font-size:.9rem;color:#9fb0c6}
 @media(max-width:800px){.perf{padding:30px 22px}.perf-top,.perf-env{grid-template-columns:1fr;gap:30px}.perf-grid{grid-template-columns:1fr 1fr;gap:28px 0}.perf-grid div,.perf-grid div+div{padding:0 14px 0 0;border:0}}
+
+/* v3 additions */
+.tagline{font-family:var(--serif);font-style:italic;font-size:1.25rem;color:var(--gold-l);margin:18px 0 0}
+address{font-style:normal}
+.badges{display:flex;align-items:center;gap:20px;margin-top:56px;padding-top:30px;border-top:1px solid rgba(255,255,255,.14);flex-wrap:wrap}
+.badges img{background:#fff;padding:8px 16px;height:54px;width:auto}.badges span{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.legal{margin-top:30px}
+.cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+.cs-card{display:flex;flex-direction:column;text-decoration:none;background:#fff;border:1px solid var(--line);overflow:hidden;transition:.35s}
+.cs-card:hover{transform:translateY(-4px);box-shadow:0 24px 50px -20px rgba(0,26,56,.35)}
+.cs-card .im{aspect-ratio:16/10;overflow:hidden;display:grid;place-items:center;background:var(--navy)}
+.cs-card .im img{width:100%;height:100%;object-fit:cover;transition:transform .8s}.cs-card:hover .im img{transform:scale(1.05)}
+.cs-card .im.logo img{width:auto;max-width:70%;max-height:78%;object-fit:contain}
+.im.am,.logo-tile.am{background:#545454}.im.kfh,.logo-tile.kfh{background:#c4303f}
+.cs-card .im.kfh img{max-height:100%;max-width:none;height:100%;width:auto}
+.cs-card .bd{padding:26px 28px 30px;display:flex;flex-direction:column;gap:8px;border-top:3px solid var(--gold);flex:1}
+.cs-card h3{margin:2px 0 0;font-size:1.5rem}.cs-card p{margin:0 0 10px;color:var(--mut);font-size:.95rem}.cs-card .tag{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--gold)}.cs-card .go{margin-top:auto}
+.logo-tile{display:grid;place-items:center;height:190px;margin:10px 0 24px}.logo-tile img{max-height:70%;max-width:60%;width:auto}.logo-tile.kfh img{max-height:100%;max-width:none;height:100%}
+.cs-art{padding-bottom:90px;margin-bottom:80px;border-bottom:1px solid var(--line);scroll-margin-top:120px}.cs-art:last-child{border:0;margin-bottom:0}
+.rounded.wide{margin:20px 0 30px;box-shadow:none;aspect-ratio:16/9}
+.chip{border:1px solid var(--ink);padding:14px 26px;font-family:var(--serif);font-size:1.25rem;color:var(--navy)}
+.page-hero .lead{max-width:62ch}
+.go{text-decoration:none}
+@media(max-width:900px){.cs-grid{grid-template-columns:1fr}}
+/* logo fixes */
+.cs-card .im.logo img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+.cs-card .im.kfh img{object-position:50% 48%}
+.logo-tile{height:auto;background:none!important;display:block;margin:10px 0 28px}
+.logo-tile img{display:block;max-width:none;max-height:none;height:auto}
+.logo-tile.am img{width:min(420px,100%)}
+.logo-tile.kfh img{width:220px;height:220px;clip-path:inset(0 round 5%)}

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Static site generator for Five Star Cleaners (FSC Cleaning & Facilities)."""
-import os, html, sys
+import os, html, sys, re
 OUT = sys.argv[1]
 
 # ---------- CONFIG: edit here, then re-run. Leave a value as None to hide it. ----------
 CFG = dict(
     email="info@fivestarcleaners.uk",   # TODO confirm
-    phone=None,                          # e.g. "020 0000 0000"
-    cleaners=None, contracts=None, sites=None, years=None, retention=None,
-    areas=None,                          # e.g. "Greater London, Kent, Essex"
-    site_url="https://fivestarcleaners.uk",
+    phone="020 8064 3560",
+    address_html="20 Damory House, London, SE16 2EZ",
+    areas="London",
+    site_url="https://fivestarcleaners.vercel.app",   # change to the live domain
 )
 TP_URL = "https://uk.trustpilot.com/review/fivestarcleaners.uk"
 
@@ -39,29 +39,36 @@ SERVICES = {
 }
 
 SERVICES["contract-cleaning"].update(img="fleet",ox="12% 40%",z=1.15)
-SERVICES["office-cleaning"].update(img="supervisor",ox="60% 40%",z=1.0)
+SERVICES["office-cleaning"].update(img="office",ox="62% 45%",z=1.0)
 SERVICES["deep-cleaning"].update(img="fleet",ox="68% 86%",z=1.9)
-SERVICES["property-cleaning"].update(img="van",ox="40% 40%",z=1.0)
+SERVICES["property-cleaning"].update(img="kitchen",ox="50% 50%",z=1.0)
 
 SECTORS = {
- "education": dict(t="Education", tag="Supporting spaces where children learn", d="Cleaning designed around the school day, with attention to hygiene, safeguarding and high-touch areas.", cta="Discover education cleaning", img="supervisor",
-   body="Schools, nurseries and colleges need cleaning that works around the timetable, protects pupils and keeps hygiene standards consistently high. We plan service around term time, holidays and site-specific safeguarding requirements.",
-   pts=["Cleaning scheduled around the school day and term dates","Enhanced attention to washrooms, Early Years areas and high-touch points","Safeguarding-aware working: appropriate DBS checks where required and eligible","Holiday deep cleaning programmes","Colour-coded equipment to reduce cross-contamination","A named contact for the school business manager"], target=True),
- "offices": dict(t="Offices", tag="Making workplaces ready for business", d="Help your teams work in a clean and welcoming environment.", cta="Discover workplace cleaning", img="team-meeting",
-   body="From small offices to multi-floor workplaces, we deliver cleaning that keeps teams comfortable and clients impressed, scheduled around your working patterns.",
+ "education": dict(t="Education & Nurseries", h1="School and nursery cleaning services in London", tag="Creating cleaner, safer spaces for learning", d="Tailored cleaning for schools, nurseries and early years settings, with attention to hygiene, safeguarding and the school day.", cta="Discover education cleaning", img="nursery",
+   body="A well-maintained learning environment supports the wellbeing of pupils, teachers, staff and visitors, and helps establishments maintain professional standards of cleanliness and hygiene. Drawing on our established experience within early years educational settings, we offer tailored cleaning solutions designed around the requirements of schools, nurseries and other educational establishments.",
+   pts=["Daily scheduled cleaning and classroom cleaning","Washroom hygiene, staffroom and communal area cleaning","Kitchen cleaning","Periodic or deep cleaning","Additional and ad hoc cleaning support","Cleaning schedules tailored to educational environments"],
+   extra="""<h3>Quality and safeguarding</h3><p>We recognise the importance of safeguarding, accountability and appropriate working practices within educational settings. Our approach incorporates structured cleaning schedules, supervisory support, performance monitoring, quality assurance and responsive communication with site management.</p>
+<h3>Proven early years experience</h3><p>Our ongoing partnership with God&rsquo;s Grace Day Care Nursery, established in September 2022, demonstrates our commitment to maintaining high standards within an early years environment. Reported contract performance includes 99% quality inspection scores, 99% schedule compliance, 99% customer satisfaction, zero recorded safeguarding incidents and zero formal complaints.</p><p><a class="go" href="/case-studies#gods-grace">Read the nursery case study <i>&rarr;</i></a></p>
+<h3>Cleaning built around your establishment</h3><p>Every educational establishment is different. We work with clients to understand their operational requirements, cleaning priorities, premises and schedules. Contact us to discuss a tailored cleaning proposal for your school or nursery.</p>"""),
+ "offices": dict(t="Commercial & Corporate", h1="Commercial and office cleaning in London", tag="Professional cleaning for productive, welcoming workplaces", d="Cleaning schedules built around your premises, opening hours and operational needs.", cta="Discover workplace cleaning", img="office",
+   body="We work with businesses to develop cleaning schedules around their premises, opening hours and operational needs. Our approach combines reliable service delivery, supervisory oversight and responsive communication. Contact us to discuss a tailored commercial cleaning proposal.",
    pts=["Daily or periodic office cleaning","Meeting rooms, reception and breakout areas","Kitchens and washrooms","Out-of-hours and early-morning options","Consumables supply and restocking","Periodic deep cleans"]),
+ "property": dict(t="Property & Estate Agency", h1="Cleaning services for estate agents and property managers", tag="Your Property. Your Reputation. Our Responsibility.", d="Professional cleaning for estate agents, landlords, letting agents and property management companies.", cta="Discover property cleaning", img="kitchen",
+   body="In the property industry, first impressions matter. We provide professional property cleaning solutions designed to support estate agents, landlords, letting agents and property management companies. We understand the pressures of property handovers, changing schedules and demanding deadlines, and the importance of presenting properties to a high standard.",
+   pts=["End-of-tenancy, pre-tenancy and pre-sale property cleaning","Deep cleaning and communal area cleaning","Scheduled contract cleaning","Responsive additional cleaning"],
+   extra="""<p>Through our established relationships with London estate agencies, we understand the importance of working around client requirements and supporting the property lifecycle. Whether you require an individual property clean or an ongoing partnership, we can develop a service tailored to your business. Speak to our team about becoming your preferred cleaning contractor.</p><p><a class="go" href="/case-studies#alex-matteo">Alex &amp; Matteo case study <i>&rarr;</i></a> &nbsp; <a class="go" href="/case-studies#kfh">KFH partnership profile <i>&rarr;</i></a></p>"""),
+ "healthcare": dict(t="Healthcare & Medical", h1="Healthcare cleaning &ndash; in development", tag="Supporting cleaner, safer healthcare environments", d="Healthcare cleaning is in development. Register your interest and we will keep you informed.", cta="Register your interest", img="supervisor", gated=True,
+   body="We recognise that cleanliness within healthcare environments plays an important role in infection prevention, patient wellbeing, staff safety and public confidence. We are developing a healthcare cleaning offer built around professionalism, accountability, attention to detail and an understanding of the individual requirements of healthcare providers.",
+   pts=["GP surgeries and medical centres","Dental practices and private healthcare clinics","Care homes, nursing homes and residential care facilities","Physiotherapy and rehabilitation centres","Community healthcare and mental health facilities"]),
+ "specialist": dict(t="Specialist Cleaning", h1="Deep and specialist cleaning in London", tag="Flexible, sensitive and carefully assessed", d="We welcome enquiries for deep cleaning and specialist cleaning requirements, subject to site assessment.", cta="Discuss a specialist clean", img="fleet",
+   body="Some environments require additional attention, flexibility and a sensitive approach. Five Star Cleaners welcomes enquiries for deep cleaning and specialist cleaning requirements, subject to an assessment of the site, scope and appropriate resources.",
+   pts=["Deep cleaning of high-use areas","Post-event and periodic cleaning programmes","Site assessment before scope is agreed","Appropriate equipment and trained staff for the task"]),
  "community-and-faith": dict(t="Community and faith", tag="Caring for shared spaces", d="Keep facilities welcoming for congregations, community groups and visitors.", cta="Discover community cleaning", img="van",
    body="Places of worship, community halls and charity premises are used by many people and often at unusual times. We work around services, events and bookings to keep shared spaces clean and welcoming.",
-   pts=["Cleaning around services, events and hire bookings","Halls, worship spaces, kitchens and washrooms","Respectful, site-sensitive working","Pre- and post-event cleans","Flexible schedules for volunteer-run organisations","Periodic deep cleaning"]),
- "property": dict(t="Property", tag="Preparing spaces for their next chapter", d="Support landlords and property managers with communal-area and handover cleaning.", cta="Discover property cleaning", img="fleet",
-   body="Landlords, letting agents and property managers rely on us for dependable communal-area cleaning and fast, thorough handover cleans between occupants.",
-   pts=["Communal-area cleaning schedules","End-of-tenancy and handover cleans","Void property preparation","Post-refurbishment cleans","Portfolio-wide consistency","Clear, itemised pricing"]),
+   pts=["Cleaning around services, events and hire bookings","Halls, worship spaces, kitchens and washrooms","Respectful, site-sensitive working","Pre- and post-event cleans","Flexible schedules","Periodic deep cleaning"]),
  "retail": dict(t="Retail", tag="Presentation that supports your brand", d="General overview of cleaning support for shops, showrooms and retail units.", cta="Discuss retail cleaning", img="fleet", other=True,
    body="Retail premises need to look their best for customers every day. Here is an overview of the cleaning support we can plan for retail environments.",
    pts=["Pre-opening and after-hours cleaning","Shop floors, fitting rooms and customer washrooms","Glass, entrances and display areas","Periodic floor scrubbing and deep cleans","Waste and consumables management"]),
- "healthcare": dict(t="Healthcare", tag="Hygiene-focused cleaning support", d="General overview of cleaning support for clinics, surgeries and care-related settings.", cta="Discuss healthcare cleaning", img="supervisor", other=True,
-   body="Healthcare-related premises have strict hygiene expectations. Here is an overview of what we can plan with you, subject to a site survey and your own infection-control requirements.",
-   pts=["Site-specific specifications agreed in advance","Colour-coded equipment and clear task separation","Attention to high-touch points and washrooms","Safe handling of products under COSHH","Vetting and induction arrangements agreed per site"]),
  "public-buildings": dict(t="Public buildings", tag="Dependable cleaning for shared civic spaces", d="General overview of cleaning support for libraries, offices, leisure and civic buildings.", cta="Discuss public building cleaning", img="team-meeting", other=True,
    body="Public buildings serve many people each day. Here is an overview of the contract cleaning we can plan, with clear specifications and reporting suited to public-sector procurement.",
    pts=["Written specifications and agreed service standards","Clear reporting and performance measures","Risk assessments and method statements for relevant tasks","Flexible hours around public opening times","Named contact and escalation route"]),
@@ -89,7 +96,7 @@ def stars(n=5): return '<span class="stars" aria-label="%d out of 5 stars">%s</s
 def header(active):
     links = "".join('<a href="%s"%s>%s</a>' % (h, ' class="active" aria-current="page"' if h == active else "", t) for t, h in NAV)
     return f'''<a class="skip" href="#main">Skip to content</a>
-<div class="topbar"><div class="wrap"><span>Commercial &amp; public sector cleaning · Residential bookings</span><span><a href="{TP_URL}" target="_blank" rel="noopener">★ 4.0 on Trustpilot</a> &nbsp;·&nbsp; <a href="mailto:{CFG["email"]}">{CFG["email"]}</a></span></div></div>
+<div class="topbar"><div class="wrap"><span>Professional cleaning across London · Commercial &amp; residential</span><span><a href="{TP_URL}" target="_blank" rel="noopener">★ 4.0 on Trustpilot</a> &nbsp;·&nbsp; <a href="tel:{CFG["phone"].replace(" ","")}">{CFG["phone"]}</a></span></div></div>
 <header class="site-header"><div class="wrap bar">
 <a class="logo" href="/" aria-label="FSC Cleaning &amp; Facilities – home"><img src="/assets/img/01_FSC_Primary_Navy_Gold.svg" alt="FSC Cleaning &amp; Facilities" width="120" height="87"></a>
 <button class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span><span></span></button>
@@ -97,14 +104,17 @@ def header(active):
 </div></header>'''
 
 def footer():
-    ph = f'<li>Tel: <a href="tel:{CFG["phone"].replace(" ","")}">{CFG["phone"]}</a></li>' if CFG["phone"] else ""
+    tel=CFG["phone"].replace(" ","")
     return f'''<footer class="site-footer"><div class="wrap grid4">
 <div><img src="/assets/img/02_FSC_Dark_Background_White_Gold.svg" alt="FSC Cleaning &amp; Facilities" width="140" height="101" loading="lazy">
-<p>Cleaner spaces. Safer environments. Reliable service.</p></div>
+<p>Exceptional cleaning. Trusted partnerships.</p></div>
 <div><h3>Services</h3><ul>{"".join(f'<li><a href="/services/{k}">{v["t"]}</a></li>' for k,v in SERVICES.items())}<li><a href="/residential-cleaning">Residential cleaning</a></li></ul></div>
 <div><h3>Sectors</h3><ul>{"".join(f'<li><a href="/sectors/{k}">{v["t"]}</a></li>' for k,v in SECTORS.items())}</ul></div>
-<div><h3>Company</h3><ul><li><a href="/about-us">About us</a></li><li><a href="/case-studies">Case studies</a></li><li><a href="/quality-compliance">Quality &amp; compliance</a></li><li><a href="/contact">Contact</a></li>{ph}<li><a href="mailto:{CFG["email"]}">{CFG["email"]}</a></li></ul></div>
-</div><div class="wrap legal"><span>© 2026 FSC Cleaning &amp; Facilities (Five Star Cleaners). All rights reserved.</span><a href="{TP_URL}" rel="noopener" target="_blank">Reviews on Trustpilot</a></div></footer>'''
+<div><h3>Contact</h3><ul><li><a href="tel:{tel}">{CFG["phone"]}</a></li><li><a href="mailto:{CFG["email"]}">{CFG["email"]}</a></li><li><address>{CFG["address_html"]}</address></li><li>Serving {CFG["areas"]}</li></ul>
+<h3 style="margin-top:26px">Company</h3><ul><li><a href="/about-us">About us</a></li><li><a href="/case-studies">Case studies</a></li><li><a href="/quality-compliance">Quality &amp; compliance</a></li><li><a href="/sustainability">Sustainability</a></li></ul></div>
+</div>
+<div class="wrap badges"><img src="/assets/img/safecontractor.png" alt="SafeContractor" width="415" height="75" loading="lazy"><span>SafeContractor approved contractor</span></div>
+<div class="wrap legal"><span>© 2026 FSC Cleaning &amp; Facilities (Five Star Cleaners). All rights reserved.</span><a href="{TP_URL}" rel="noopener" target="_blank">Reviews on Trustpilot</a></div></footer>'''
 
 def page(path, title, desc, body, active=None, hero_img=None):
     full = f'''<!DOCTYPE html>
@@ -113,7 +123,7 @@ def page(path, title, desc, body, active=None, hero_img=None):
 <link rel="canonical" href="{CFG["site_url"]}{path if path!="/" else ""}">
 <meta property="og:title" content="{esc(title)} | Five Star Cleaners"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{CFG["site_url"]}/assets/img/fleet.jpg">
 <link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#002346">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/style.css"></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/style.css"><script type="application/ld+json">{{"@context":"https://schema.org","@type":"LocalBusiness","name":"Five Star Cleaners (FSC Cleaning & Facilities)","url":"{CFG["site_url"]}","telephone":"+442080643560","email":"{CFG["email"]}","areaServed":"London","address":{{"@type":"PostalAddress","streetAddress":"20 Damory House","addressLocality":"London","postalCode":"SE16 2EZ","addressCountry":"GB"}}}}</script></head><body>
 {header(active or path)}
 <main id="main">{body}</main>
 {footer()}
@@ -145,13 +155,8 @@ def _old_whygrid(items=WHY):
     return '<div class="cards c4">' + "".join(f'<article class="card why"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#CC8E03" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{ic}"/></svg><h3>{t}</h3><p>{d}</p></article>' for t, d, ic in items) + "</div>"
 
 def stats():
-    items = []
-    for k, label in [("cleaners","Cleaners"),("contracts","Active commercial contracts"),("sites","Sites cleaned"),("years","Years in business"),("retention","Customer retention")]:
-        if CFG[k]: items.append((CFG[k], label))
-    if CFG["areas"]: items.append((CFG["areas"], "Areas served"))
-    items.append(("4.0 / 5", "Trustpilot TrustScore (21 reviews)"))
-    items.append(("5★", "Rated by 81% of reviewers"))
-    return '<div class="stats">' + "".join(f'<div><strong>{v}</strong><span>{l}</span></div>' for v, l in items) + "</div>"
+    items=[(CFG["areas"],"Area served"),("99%","Nursery quality inspection score"),("99%","Nursery customer satisfaction"),("~1,100","Nursery cleaning visits delivered"),("4.0 / 5","Trustpilot TrustScore (21 reviews)")]
+    return '<div class="stats">' + "".join(f'<div><strong>{v}</strong><span>{l}</span></div>' for v, l in items) + '</div><p class="small">Nursery figures are reported results for one client contract (God&rsquo;s Grace Day Care Nursery, since September 2022), not company-wide statistics.</p>'
 
 def review_cards(rs=REVIEWS):
     cards="".join(f'<figure class="rcard">{stars()}<blockquote>{esc(q)}</blockquote><figcaption><span class="av">{esc(n[0])}</span><span><strong>{esc(n)}</strong><small>{d} · {esc(t)}</small></span></figcaption></figure>' for n,d,t,q in rs)
@@ -160,36 +165,46 @@ def _old_review_cards(rs=REVIEWS):
     return '<div class="cards c3">' + "".join(f'<figure class="card review">{stars()}<blockquote>“{esc(q)}”</blockquote><figcaption><strong>{esc(n)}</strong> · {d}<br><small>{esc(t)}</small></figcaption></figure>' for n, d, t, q in rs) + "</div>" + f'<p class="center small">Genuine customer reviews from <a href="{TP_URL}" target="_blank" rel="noopener">Trustpilot</a>. Rated 4.0 “Great” from 21 reviews.</p>'
 
 def creds():
-    return f'''<div class="creds"><div class="cred"><img src="/assets/img/safecontractor.png" alt="SafeContractor" width="415" height="75" loading="lazy"><span>SafeContractor</span></div>
-<div class="cred"><strong>COSHH</strong><span>Safe use, dilution and storage of products</span></div>
+    return '''<div class="creds"><div class="cred"><strong>COSHH</strong><span>Safe use, dilution and storage of products</span></div>
 <div class="cred"><strong>DBS</strong><span>Checks arranged where required and eligible</span></div>
-<div class="cred"><strong>Insured</strong><span>Details provided during contract discussions</span></div></div>'''
+<div class="cred"><strong>Insured</strong><span>Details provided during contract discussions</span></div>
+<div class="cred"><strong>4.0 / 5</strong><span>Trustpilot &ldquo;Great&rdquo; from 21 reviews</span></div></div>'''
+
+def cs_cards():
+    return f'''<div class="cs-grid">
+<a class="cs-card" href="/case-studies#gods-grace"><div class="im"><img src="/assets/img/nursery.jpg" alt="God's Grace Day Care Nursery, South Bermondsey" loading="lazy"></div><div class="bd"><span class="tag">Education &amp; early years · since Sept 2022</span><h3>God&rsquo;s Grace Day Care Nursery</h3><p>Daily contract cleaning with 99% schedule compliance, 99% quality inspection scores and zero recorded safeguarding incidents.</p><span class="go">Read the case study <i>&rarr;</i></span></div></a>
+<a class="cs-card" href="/case-studies#alex-matteo"><div class="im logo am"><img src="/assets/img/logo-alexmatteo.png" alt="Alex &amp; Matteo Estate Agents" loading="lazy"></div><div class="bd"><span class="tag">Property &amp; estate agency · since Aug 2022</span><h3>Alex &amp; Matteo Estate Agents</h3><p>A flexible, responsive cleaning partnership supporting a busy Bermondsey estate agency.</p><span class="go">Read the case study <i>&rarr;</i></span></div></a>
+<a class="cs-card" href="/case-studies#kfh"><div class="im logo kfh"><img src="/assets/img/logo-kfh.jpg" alt="Kinleigh Folkard &amp; Hayward (KFH)" loading="lazy"></div><div class="bd"><span class="tag">Property &amp; estate agency · since Oct 2022</span><h3>Kinleigh Folkard &amp; Hayward</h3><p>An approved cleaning contractor for an established London estate agency.</p><span class="go">Read the partnership profile <i>&rarr;</i></span></div></a>
+</div>'''
 
 # ---------------- pages ----------------
 # HOME
 home = f'''<section class="hero"><img class="bg" src="/assets/img/fleet.jpg" alt="FSC branded electric cleaning vans and equipment outside a modern office building" width="1600" height="900" fetchpriority="high"><div class="wrap"><div class="hero-copy">
-<p class="eyebrow">Commercial &amp; public sector cleaning</p>
-<h1>Cleaner spaces.<br>Safer environments.<br><em>Reliable service.</em></h1>
-<p class="lead">Five Star Cleaners provides cleaning solutions tailored to your premises, people and operating hours. We work with you to agree the right cleaning schedule and service standards for your business.</p>
-<div class="cta-row"><a class="btn btn-gold" href="/contact?type=quote">Request a quote</a><a class="btn btn-ghost-light" href="/contact?type=survey">Arrange a site survey</a></div>
-<p class="hero-links"><a href="#services">Explore our services</a><a href="/contact">Speak to our team</a><a href="/residential-cleaning">Book residential cleaning</a></p></div></div></section>
-<section class="strip"><div class="wrap strip-in"><img src="/assets/img/safecontractor.png" alt="SafeContractor" width="150" height="27"><span>COSHH-aware working</span><span>DBS checks where required &amp; eligible</span><span>Trustpilot 4.0 · “Great”</span><span>Named contact for every site</span></div></section>
-<section id="services" class="sec"><div class="wrap"><p class="kicker">Services</p><h2>Explore our exceptional services</h2><p class="lead2">Discover cleaning solutions for your premises, from regular contract cleaning to planned deep cleaning.</p>
+<p class="eyebrow">Professional cleaning across London</p>
+<h1>Exceptional Cleaning.<br><em>Trusted Partnerships.</em></h1>
+<p class="lead">Professional cleaning solutions for businesses, educational establishments and property professionals across London. We are also developing tailored healthcare cleaning solutions.</p>
+<p class="tagline">Professional standards. Measurable performance. Lasting relationships.</p>
+<div class="cta-row"><a class="btn btn-gold" href="/contact?type=quote">Request a Proposal</a><a class="btn btn-ghost-light" href="/sectors">Explore Our Sectors</a></div>
+<p class="hero-links"><a href="/contact?type=survey">Arrange a site survey</a><a href="/contact">Speak to our team</a><a href="/residential-cleaning">Book residential cleaning</a></p></div></div></section>
+<section class="strip"><div class="wrap strip-in"><span>Serving London</span><span>COSHH-aware working</span><span>DBS checks where required &amp; eligible</span><span>Trustpilot 4.0 · “Great”</span><span>Named contact for every site</span></div></section>
+<section class="sec"><div class="wrap split"><div><p class="kicker">About us</p><h2>More than a cleaning company. Your trusted cleaning partner.</h2><p>Five Star Cleaners provides tailored professional cleaning solutions to businesses, educational establishments, estate agents, property managers and residential clients across London. We combine experienced cleaning professionals, structured operational management, quality assurance and a customer-focused approach to deliver reliable and consistent services.</p><p>Our business is built on long-term relationships, accountability and a commitment to maintaining high standards. From daily contract cleaning to responsive property cleaning, we develop solutions that align with your environment, operational needs and expectations.</p><a class="btn btn-navy" href="/about-us">About Five Star Cleaners</a></div><img class="rounded" src="/assets/img/office.jpg" alt="An FSC cleaning operative wiping down desks in a modern office" loading="lazy" width="800" height="560" style="aspect-ratio:4/3;object-position:62% 50%"></div></section>
+<section id="services" class="sec alt"><div class="wrap"><p class="kicker">Services</p><h2>Explore our exceptional services</h2><p class="lead2">Discover cleaning solutions for your premises, from regular contract cleaning to planned deep cleaning.</p>
 {svc_rows()}</div></section>
 <section class="sec dark"><div class="wrap"><p class="kicker">Sectors</p><h2>Sectors we support</h2><p class="lead2">Cleaning planned around the way each type of building is actually used.</p>
 {sector_cols(list(SECTORS.items())[:4])}
-<p class="center"><a class="btn btn-gold" href="/sectors">View all sectors, including retail, healthcare and public buildings</a></p></div></section>
-<section class="sec alt"><div class="wrap"><p class="kicker">At a glance</p><h2>The scale of our service</h2><p class="lead2">Trusted by customers and recognised for safe working.</p>{stats()}{creds()}</div></section>
-<section class="sec alt"><div class="wrap"><p class="kicker">Why us</p><h2>Why choose Five Star Cleaners?</h2>{whygrid()}</div></section>
-<section class="sec"><div class="wrap split"><img class="rounded" src="/assets/img/team-meeting.jpg" alt="An FSC team member meeting a client" loading="lazy" width="700" height="466"><div><p class="kicker">Compliance</p><h2>A compliance-first approach</h2><p>We work with customers to understand their site requirements and agree safe working arrangements before cleaning begins.</p><ul class="ticks"><li><strong>COSHH</strong> – safe use, dilution and storage of cleaning products, supported by risk assessments and staff training.</li><li><strong>RAMS</strong> – suitable risk assessments and method statements for relevant tasks and sites.</li><li><strong>Health and safety</strong> – working practices aligned with relevant UK health and safety duties and HSE guidance.</li><li><strong>Sensitive environments</strong> – site-specific safeguarding, access, vetting and hygiene arrangements.</li></ul><a class="btn btn-navy" href="/quality-compliance">Quality &amp; compliance</a></div></div></section>
-<section class="sec alt"><div class="wrap"><p class="kicker">Reviews</p><h2>What our customers say</h2>{review_cards(REVIEWS[:3])}</div></section>
-<section class="sec"><div class="wrap split rev"><div><h2>Looking for a home clean?</h2><p>We also provide trusted residential cleaning, including regular cleans, deep cleans, end-of-tenancy and move-in cleans.</p><a class="btn btn-gold" href="/residential-cleaning">Book residential cleaning</a></div><img class="rounded" src="/assets/img/van.jpg" alt="FSC branded cleaning van" loading="lazy" width="500" height="666" style="max-height:380px;object-fit:cover"></div></section>
+<p class="center"><a class="btn btn-gold" href="/sectors">View all sectors</a></p></div></section>
+<section class="sec"><div class="wrap"><p class="kicker">Our clients &amp; partnerships</p><h2>Trusted by businesses across London</h2><p class="lead2">We take pride in the professional relationships we have built with organisations across London&rsquo;s property and education sectors.</p>{cs_cards()}</div></section>
+<section class="sec alt"><div class="wrap"><p class="kicker">At a glance</p><h2>Quality you can measure</h2><p class="lead2">Client-specific evidence, with the scope of each figure made clear.</p>{stats()}</div></section>
+<section class="sec"><div class="wrap"><p class="kicker">Why us</p><h2>Why choose Five Star Cleaners?</h2>{whygrid()}</div></section>
+<section class="sec alt"><div class="wrap split"><img class="rounded" src="/assets/img/team-meeting.jpg" alt="An FSC team member meeting a client" loading="lazy" width="700" height="466"><div><p class="kicker">Compliance</p><h2>A compliance-first approach</h2><p>We work with customers to understand their site requirements and agree safe working arrangements before cleaning begins.</p><ul class="ticks"><li><strong>COSHH</strong> – safe use, dilution and storage of cleaning products, supported by risk assessments and staff training.</li><li><strong>RAMS</strong> – suitable risk assessments and method statements for relevant tasks and sites.</li><li><strong>Health and safety</strong> – working practices aligned with relevant UK health and safety duties and HSE guidance.</li><li><strong>Sensitive environments</strong> – site-specific safeguarding, access, vetting and hygiene arrangements.</li></ul><a class="btn btn-navy" href="/quality-compliance">Quality &amp; compliance</a></div></div></section>
+<section class="sec"><div class="wrap"><p class="kicker">Reviews</p><h2>What our customers say</h2>{review_cards(REVIEWS[:3])}</div></section>
+<section class="sec alt"><div class="wrap split rev"><div><h2>Looking for a home clean?</h2><p>We also provide trusted residential cleaning, including regular cleans, deep cleans, end-of-tenancy and move-in cleans.</p><a class="btn btn-gold" href="/residential-cleaning">Book residential cleaning</a></div><img class="rounded" src="/assets/img/kitchen.jpg" alt="A bright, freshly cleaned apartment kitchen" loading="lazy" width="500" height="666" style="max-height:380px;object-fit:cover"></div></section>
 {cta_band()}'''
-page("/", "Commercial & Residential Cleaning Services", "Five Star Cleaners provides cleaning solutions tailored to your premises, people and operating hours: contract, office, deep and property cleaning.", home)
+page("/", "Professional Cleaning Company London", "Five Star Cleaners provides professional commercial, nursery and property cleaning services across London. Reliable cleaning solutions tailored to your business. Request a quote.", home)
 
 # RESIDENTIAL
 res_svcs = [("Regular home cleaning","Weekly or fortnightly cleans to keep your home fresh."),("Deep cleaning","A thorough top-to-bottom clean, ideal for a seasonal reset."),("End of tenancy","Handover cleaning to help meet inventory and agent requirements."),("Move-in cleaning","Start in a clean, fresh home before the boxes arrive."),("Probate and clearance cleans","Careful, thorough cleaning of properties after bereavement or clearance."),("Post-build and refurbishment","Remove dust and debris after builders have finished.")]
-res = phero("Residential cleaning you can rely on", "Friendly, thorough home cleaning from a team our customers rate “Great” on Trustpilot. Cleaners bring their own products and equipment.", "van", '<a href="/">Home</a> / Residential', '<a class="btn btn-gold" href="#book">Book residential cleaning</a><a class="btn btn-ghost-light" href="'+TP_URL+'" target="_blank" rel="noopener">Read our reviews</a>') + f'''
+res = phero("Residential cleaning you can rely on", "Friendly, thorough home cleaning from a team our customers rate “Great” on Trustpilot. Cleaners bring their own products and equipment.", "kitchen", '<a href="/">Home</a> / Residential', '<a class="btn btn-gold" href="#book">Book residential cleaning</a><a class="btn btn-ghost-light" href="'+TP_URL+'" target="_blank" rel="noopener">Read our reviews</a>') + f'''
 <section class="sec"><div class="wrap"><h2>Our residential services</h2><div class="cards c3">{"".join(f'<article class="card"><h3>{t}</h3><p>{d}</p></article>' for t,d in res_svcs)}</div></div></section>
 <section class="sec alt"><div class="wrap"><h2>What residential customers say</h2>{review_cards()}</div></section>
 <section id="book" class="sec"><div class="wrap narrow"><h2>Book residential cleaning</h2><p class="lead2">Tell us about your home and we will confirm availability and a price.</p>
@@ -223,76 +238,97 @@ sec_cards = sector_cols
 items = list(SECTORS.items())
 sp = phero("Sectors we support", "Cleaning designed around how each building is used, with service standards agreed with you.", "team-meeting", '<a href="/">Home</a> / Sectors') + f'''
 <section class="sec dark"><div class="wrap"><h2>Our core sectors</h2>{sec_cards(items[:4])}</div></section>
-<section class="sec alt"><div class="wrap"><h2>Other sectors: how we can help</h2><p class="lead2">General overviews of the support we can plan for these sectors.</p>{sec_cards(items[4:])}</div></section>{cta_band()}'''
-page("/sectors", "Sectors", "Cleaning for education, offices, community and faith, property, retail, healthcare and public buildings.", sp)
+<section class="sec alt"><div class="wrap"><h2>More sectors</h2><p class="lead2">Specialist cleaning, plus general overviews of the support we can plan for other sectors.</p>{sec_cards(items[4:])}</div></section>{cta_band()}'''
+page("/sectors", "Sectors", "Cleaning for education and nurseries, commercial and corporate, property and estate agency, specialist cleaning and more across London.", sp)
 
 for k, v in SECTORS.items():
     note = '<p class="notice">This is a general overview of the support we can plan for this sector. Please <a href="/contact">contact us</a> to discuss your requirements.</p>' if v.get("other") else ""
-    edu = '<p class="notice">We tailor cleaning to the school day and agree safeguarding and vetting arrangements with each school before work begins.</p>' if v.get("target") else ""
-    b = phero(v["t"], v["tag"] + ". " + v["d"], v["img"], f'<a href="/">Home</a> / <a href="/sectors">Sectors</a> / {v["t"]}', f'<a class="btn btn-gold" href="/contact?type=quote&amp;sector={k}">{v["cta"]}</a>') + f'''
-<section class="sec"><div class="wrap two"><div><h2>{v["t"]} cleaning</h2><p>{v["body"]}</p>{note}{edu}<h3>What we can plan for you</h3><ul class="ticks">{"".join(f"<li>{i}</li>" for i in v["pts"])}</ul></div>
+    gate = '<p class="notice"><strong>Healthcare cleaning &ndash; in development.</strong> We are not yet operating in healthcare settings and do not claim existing healthcare clients or approvals. Specialist services will be subject to site assessment, appropriate staff training, suitable equipment and agreed protocols.</p>' if v.get("gated") else ""
+    b = phero(v.get("h1", v["t"]), v["tag"] + ". " + v["d"], v["img"], f'<a href="/">Home</a> / <a href="/sectors">Sectors</a> / {v["t"]}', f'<a class="btn btn-gold" href="/contact?type=quote&amp;sector={k}">{v["cta"]}</a>') + f'''
+<section class="sec"><div class="wrap two"><div><h2>{v["t"]} cleaning</h2><p>{v["body"]}</p>{note}{gate}<h3>{"Environments we aim to support" if v.get("gated") else "What we can plan for you"}</h3><ul class="ticks">{"".join(f"<li>{i}</li>" for i in v["pts"])}</ul>{v.get("extra","")}</div>
 <aside class="panel"><h3>How to enquire</h3><p>Request a quote or arrange a site survey. We will agree the right schedule and standards for your premises.</p><a class="btn btn-gold" href="/contact?type=quote&amp;sector={k}">{v["cta"]}</a><a class="btn btn-navy" href="/contact?type=survey">Arrange a site survey</a></aside></div></section>
 <section class="sec alt"><div class="wrap"><p class="kicker">Why us</p><h2>Why choose Five Star Cleaners?</h2>{whygrid(WHY[:4])}</div></section>{cta_band()}'''
-    page(f"/sectors/{k}", v["t"] + " cleaning", v["d"], b, active="/sectors")
+    page(f"/sectors/{k}", re.sub("<[^>]+>|&[a-z]+;","",v.get("h1", v["t"] + " cleaning")).replace("  "," "), v["d"], b, active="/sectors")
 
 # CASE STUDIES
-cs = phero("Case studies", "Examples of the standard of evidence and reporting we aim to provide for every contract.", "supervisor", '<a href="/">Home</a> / Case studies') + f'''
-<section class="sec"><div class="wrap narrow"><div class="notice big"><strong>Illustrative case study for guidance purposes only.</strong> All contract details and performance metrics below are fictional and show the standard of evidence and detail we aim to capture in genuine case studies. Genuine case studies will be added as customer approvals are confirmed.</div>
-<h2>Primary school contract cleaning services</h2>
-<dl class="facts"><div><dt>Client</dt><dd>Oakwood Primary School, South East London (illustrative)</dd></div><div><dt>Sector</dt><dd>Education</dd></div><div><dt>Annual contract value</dt><dd>£56,000</dd></div><div><dt>Initial duration</dt><dd>Three years, extended by two years</dd></div><div><dt>Total contract value</dt><dd>£280,000</dd></div><div><dt>School population</dt><dd>484 pupils</dd></div><div><dt>Cleaning area</dt><dd>2,270m²</dd></div><div><dt>Workforce</dt><dd>Six operatives incl. a working supervisor</dd></div></dl>
-<h3>Client requirements</h3><p>Comprehensive cleaning across a two-form entry primary school, including its Early Years provision: daily term-time cleaning across 39 weeks and 20 days of specialist deep cleaning during school holidays. Priorities: consistently high hygiene standards, safeguarding pupils, minimising disruption to learning, improving environmental performance and value for money.</p>
-<h3>Our approach</h3><p>A site-specific specification covering classrooms, washrooms, corridors, offices, communal areas and specialist learning spaces, with enhanced frequencies in high-risk areas such as the Early Years Unit. A dedicated Contract Manager and working Site Supervisor provided a single point of contact. All six operatives completed appropriate DBS checks, safeguarding training, COSHH awareness and site-specific inductions before starting, and cleaning was scheduled around the school timetable.</p>
-<h3>Service improvements and innovation</h3><ul class="ticks"><li><strong>Digital attendance monitoring</strong> – electronic clocking in and out, enabling prompt replacement cover.</li><li><strong>Quality assurance</strong> – daily supervisor inspections and monthly management audits.</li><li><strong>Colour-coded cleaning</strong> – equipment allocated to designated areas to minimise cross-contamination.</li><li><strong>Customer reporting</strong> – monthly reports on attendance, audits, complaints, corrective actions and improvements.</li><li><strong>Environmental improvements</strong> – concentrated products, controlled dosing and reusable microfibre equipment.</li></ul><p>Quarterly service improvement meetings with the School Business Manager reviewed performance and upcoming school activities.</p>
-<h3>Performance and measurable outcomes</h3><p>Throughout the initial three-year contract, performance met or exceeded every agreed target.</p>
-<div class="perf">
-<div class="perf-top">
-<div class="meter"><span class="lbl">Cleaning quality audit score</span><strong>98.2%</strong><div class="track"><i class="fill" style="--w:98.2%"></i><b class="tgt" style="left:95%"></b></div><span class="cap">Average score · contractual target 95%</span></div>
-<div class="meter"><span class="lbl">Scheduled shifts covered</span><strong>99.6%</strong><div class="track"><i class="fill" style="--w:99.6%"></i><b class="tgt" style="left:98%"></b></div><span class="cap">Of all scheduled shifts · target 98%</span></div>
-</div>
+def facts(rows): return '<dl class="facts">'+"".join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k,v in rows)+'</dl>'
+cs = phero("Case studies", "Real client relationships, with the scope of every figure made clear.", "nursery", '<a href="/">Home</a> / Case studies') + f'''
+<section class="sec"><div class="wrap narrow">
+<article id="gods-grace" class="cs-art"><p class="kicker">Education &amp; early years</p><h2>God&rsquo;s Grace Day Care Nursery</h2><p class="lead2">Creating a clean, safe and healthy learning environment</p>
+<img class="rounded wide" src="/assets/img/nursery.jpg" alt="God's Grace Day Care Nursery, Ilderton Road, South Bermondsey" loading="lazy" width="1200" height="820">
+{facts([("Sector","Education &amp; early years"),("Location","South Bermondsey, London"),("Working together","Since September 2022"),("Service","Ongoing daily contract cleaning"),("Premises","Approx. 280 m², up to 40 children"),("Team","Assigned cleaning operative and supervisor")])}
+<h3>The client and challenge</h3><p>God&rsquo;s Grace Day Care Nursery provides early years education and childcare for up to 40 children within approximately 280 square metres of premises. The nursery required a reliable and professional cleaning partner to maintain consistently high standards of cleanliness and hygiene, with attention to safeguarding, reliability and the needs of children, staff, parents and visitors.</p>
+<h3>Our solution</h3><p>Since September 2022, Five Star Cleaners has delivered a dedicated cleaning service five days a week, supported by an assigned cleaning operative and supervisor. Our tailored programme provides 15 hours of cleaning weekly across three classrooms, two washrooms (13 cubicles and urinals), two kitchens, a staffroom, communal corridors, staircases and external playground areas. Our approach combines structured cleaning schedules, supervisory oversight, quality monitoring and responsive communication, with additional support as required.</p>
+<h3>The results</h3><p>Reported performance for this contract:</p>
+<div class="perf"><div class="perf-top">
+<div class="meter"><span class="lbl">Quality inspection score</span><strong>99%</strong><div class="track"><i class="fill" style="--w:99%"></i></div><span class="cap">Reported average for the contract</span></div>
+<div class="meter"><span class="lbl">Schedule compliance</span><strong>99%</strong><div class="track"><i class="fill" style="--w:99%"></i></div><span class="cap">Scheduled cleans delivered</span></div></div>
 <div class="perf-grid">
-<div><strong>100%</strong><span>Mandatory training &amp; safeguarding compliance</span></div>
-<div><strong>98%</strong><span>Customer satisfaction rating</span></div>
-<div><strong>100%</strong><span>Complaints resolved within 24 hours</span></div>
-<div><strong>60<small>/60</small></strong><span>Holiday deep-clean days completed</span></div>
-<div><strong>Zero</strong><span>Recorded safeguarding breaches</span></div>
-</div>
-<div class="perf-env"><span class="lbl">Environmental improvement vs initial baseline</span>
-<div class="env"><strong><em>↓</em>22%</strong><span>Chemical consumption</span></div>
-<div class="env"><strong><em>↓</em>14%</strong><span>Cleaning-related water use</span></div></div>
-</div>
-<h3>Contract retention and added value</h3><p>After the initial three-year term, the school exercised both annual extension options, retaining Five Star Cleaners for a further two years, reflecting sustained performance, communication, workforce continuity and continuous improvement. Added value included complimentary annual carpet spot treatments, enhanced cleaning after school events and flexible scheduling during special activities.</p>
-<h3>Client benefits</h3><p>A consistently clean and safe learning environment, reduced administrative burden, improved visibility of contractor performance and measurable environmental improvements.</p>
-<figure class="quote"><blockquote>“Five Star Cleaners consistently delivers high cleaning standards, excellent communication and a reliable service. Their proactive approach and commitment to quality made extending their contract an easy decision.”</blockquote><figcaption>School Business Manager, Oakwood Primary School <em>(illustrative)</em></figcaption></figure>
-<p><a class="btn btn-gold" href="/contact?type=quote">Discuss a similar requirement</a></p></div></section>
-<section class="sec alt"><div class="wrap"><h2>Verified customer reviews</h2>{review_cards()}</div></section>{cta_band()}'''
-page("/case-studies", "Case Studies", "Illustrative case study and customer reviews showing the standard of service and reporting Five Star Cleaners aims to deliver.", cs)
+<div><strong>~1,100</strong><span>Cleaning visits delivered</span></div>
+<div><strong>99%</strong><span>Customer satisfaction</span></div>
+<div><strong>65</strong><span>Additional / ad hoc cleans</span></div>
+<div><strong>0</strong><span>Recorded safeguarding incidents</span></div>
+<div><strong>0</strong><span>Formal complaints</span></div></div></div>
+<p class="small">Figures are reported results for this nursery contract only and are not company-wide statistics.</p>
+<figure class="quote"><blockquote>“We are very pleased with the services we have received from Five Star Cleaners. We have continued to retain their services due to the consistent quality of their work, reliability, professionalism and commitment to meeting the needs of our nursery.”</blockquote><figcaption>Mr Iyiola Ajala, Nursery Overseer, God&rsquo;s Grace Day Care Nursery</figcaption></figure>
+<p>Looking for a reliable cleaning partner for your school or nursery?</p><p><a class="btn btn-gold" href="/contact?type=quote&amp;sector=education">Discuss a similar requirement</a></p></article>
+
+<article id="alex-matteo" class="cs-art"><p class="kicker">Property &amp; estate agency</p><h2>Alex &amp; Matteo Estate Agents</h2><p class="lead2">Supporting estate agents with reliable, professional cleaning services</p>
+<div class="logo-tile am"><img src="/assets/img/logo-alexmatteo.png" alt="Alex &amp; Matteo Estate Agents" loading="lazy"></div>
+{facts([("Sector","Property &amp; estate agency"),("Location","Bermondsey, London"),("Working together","Since August 2022"),("Service","Ongoing relationship")])}
+<h3>The client</h3><p>Alex &amp; Matteo Estate Agents operates within the London residential property market. Presenting properties to a high standard is an important part of delivering an excellent customer experience for landlords, tenants, vendors and prospective purchasers.</p>
+<h3>The challenge</h3><p>Estate agents require dependable cleaning partners who understand the fast-paced nature of the property industry and the importance of flexibility, communication and attention to detail. Cleaning requirements can change at short notice, making responsiveness essential.</p>
+<h3>Our solution</h3><p>Since August 2022, Five Star Cleaners has maintained an ongoing working relationship with Alex &amp; Matteo Estate Agents. Our service approach focuses on flexible scheduling, professional standards, responsive communication, attention to individual client requirements, reliability and building long-term working relationships.</p>
+<h3>The results</h3><p>Our continued partnership demonstrates the value of delivering a dependable and responsive cleaning service that understands the operational needs of estate agency professionals.</p>
+<figure class="quote">{stars()}<blockquote>“They&rsquo;re always so kind, attentive, and really listen to what you need. Super flexible with scheduling too, which makes everything so easy.”</blockquote><figcaption>Ayisha Shazzadur, Alex &amp; Matteo · Trustpilot, 19 March 2026</figcaption></figure>
+<p><a class="btn btn-gold" href="/contact?type=quote&amp;sector=property">Discuss a similar requirement</a></p></article>
+
+<article id="kfh" class="cs-art"><p class="kicker">Partnership profile</p><h2>Kinleigh Folkard &amp; Hayward (KFH)</h2><p class="lead2">An approved cleaning contractor for an established London estate agency</p>
+<div class="logo-tile kfh"><img src="/assets/img/logo-kfh.jpg" alt="Kinleigh Folkard &amp; Hayward (KFH)" loading="lazy"></div>
+{facts([("Sector","Property &amp; estate agency"),("Location","London"),("Approved contractor since","October 2022"),("Relationship","Ongoing approved contractor")])}
+<h3>Building trusted industry partnerships</h3><p>Five Star Cleaners established a relationship with Kinleigh Folkard &amp; Hayward during the early stages of our business journey, becoming an approved cleaning contractor in October 2022. Our relationship with KFH represents an important milestone in the development of Five Star Cleaners and reflects our ability to establish professional working relationships with recognised organisations within London&rsquo;s property sector.</p>
+<h3>Our approach</h3><p>Established estate agencies require contractors who can operate professionally, communicate effectively and respond to changing property requirements. Our approach is built around reliability, flexibility, quality service delivery and accountability.</p>
+<h3>A commitment to long-term relationships</h3><p>Our ongoing approved contractor relationship with KFH forms part of our growing network of estate agency and property management partnerships across London. Our ambition is to become the cleaning partner of choice for organisations seeking a dependable, professional and responsive service provider.</p>
+<p><a class="btn btn-gold" href="/sectors/property">Discover how we can support your property portfolio</a></p></article>
+</div></section>
+<section class="sec alt"><div class="wrap"><p class="kicker">Reviews</p><h2>Verified customer reviews</h2>{review_cards()}</div></section>{cta_band()}'''
+page("/case-studies", "Case Studies", "Commercial cleaning case studies: God's Grace Day Care Nursery, Alex & Matteo Estate Agents and Kinleigh Folkard & Hayward.", cs)
 
 # ABOUT
-about = phero("About Five Star Cleaners", "FSC Cleaning &amp; Facilities provides commercial and residential cleaning with a focus on reliability, safety and clear communication.", "team-meeting", '<a href="/">Home</a> / About us') + f'''
-<section class="sec"><div class="wrap two"><div><h2>Who we are</h2><p>Five Star Cleaners (FSC Cleaning &amp; Facilities) delivers cleaning for businesses, public-sector bodies, community organisations, landlords and households. Our commercial service is built around agreed specifications, a named contact and transparent reporting; our residential service offers friendly, thorough home cleaning.</p><p>Our branded fleet and trained teams are equipped to deliver regular contract cleaning as well as planned periodic and deep cleaning.</p>
-<h3>Our approach</h3><ul class="ticks"><li>Understand your premises, people and operating hours</li><li>Agree specification and service standards in writing</li><li>Deliver with trained, supervised and appropriately vetted staff</li><li>Review performance with you on a regular basis</li></ul></div><img class="rounded" src="/assets/img/fleet.jpg" alt="FSC fleet and equipment" loading="lazy" width="700" height="394"></div></section>
-<section class="sec alt"><div class="wrap"><h2>Our scale and credentials</h2>{stats()}{creds()}</div></section>
-<section class="sec"><div class="wrap"><h2>Customer reviews</h2>{review_cards(REVIEWS[:3])}</div></section>{cta_band()}'''
-page("/about-us", "About Us", "About Five Star Cleaners (FSC Cleaning & Facilities): commercial and residential cleaning built on reliability, safety and clear communication.", about)
+about = phero("About Five Star Cleaners", "More than a cleaning company. Your trusted cleaning partner.", "team-meeting", '<a href="/">Home</a> / About us') + f'''
+<section class="sec"><div class="wrap two"><div><h2>Who we are</h2><p>Five Star Cleaners (FSC Cleaning &amp; Facilities) provides tailored professional cleaning solutions to businesses, educational establishments, estate agents, property managers and residential clients across London. We combine experienced cleaning professionals, structured operational management, quality assurance and a customer-focused approach to deliver reliable and consistent services.</p><p>Our business is built on long-term relationships, accountability and a commitment to maintaining high standards. We help create healthier environments, protect professional reputations and support the communities we serve.</p>
+<h3>Local expertise. Professional delivery.</h3><p>With an established operational presence across South East London, we are well positioned to support local businesses, educational establishments and property professionals. Local cleaning teams are supported by management personnel, supervisors and relief cleaning resources, helping maintain service continuity and respond to changing requirements. Our typical response time for urgent or additional local cleaning requests is within 24 hours, subject to availability and the nature of the requirement.</p></div>
+<aside class="panel"><h3>Our mission</h3><p>To deliver exceptional, reliable and responsible cleaning solutions that create cleaner, safer and healthier environments for the organisations and communities we serve.</p><h3>Our vision</h3><p>To become a leading and trusted provider of professional cleaning and facilities support services across the United Kingdom, recognised for operational excellence, innovation, sustainability and long-term client partnerships.</p></aside></div></section>
+<section class="sec alt"><div class="wrap"><p class="kicker">Our values</p><h2>What we stand for</h2><div class="chips">{"".join(f"<span class='chip'>{v}</span>" for v in ["Excellence","Integrity","Reliability","Care","Innovation","Sustainability","Partnership"])}</div></div></section>
+<section class="sec"><div class="wrap"><p class="kicker">At a glance</p><h2>Our scale and credentials</h2>{stats()}{creds()}</div></section>
+<section class="sec alt"><div class="wrap"><p class="kicker">Our clients</p><h2>Trusted by businesses across London</h2>{cs_cards()}</div></section>
+<section class="sec"><div class="wrap"><p class="kicker">Reviews</p><h2>Customer reviews</h2>{review_cards(REVIEWS[:3])}</div></section>{cta_band()}'''
+page("/about-us", "About Us", "About Five Star Cleaners: your trusted cleaning partner for London businesses, nurseries, estate agents and property managers.", about)
 
 # QUALITY
-q = phero("Quality &amp; compliance", "We work with customers to understand their site requirements and agree safe working arrangements before cleaning begins.", "supervisor", '<a href="/">Home</a> / Quality &amp; compliance') + f'''
-<section class="sec"><div class="wrap"><h2>A compliance-first approach</h2><div class="cards c4">
+q = phero("Quality &amp; compliance", "Quality you can measure. Service you can trust.", "supervisor", '<a href="/">Home</a> / Quality &amp; compliance') + f'''
+<section class="sec"><div class="wrap"><p class="kicker">Compliance</p><h2>A compliance-first approach</h2><p class="lead2">We work with customers to understand their site requirements and agree safe working arrangements before cleaning begins.</p><div class="cards c4">
 <article class="card"><h3>COSHH</h3><p>Safe use, dilution and storage of cleaning products, supported by risk assessments and staff training.</p></article>
 <article class="card"><h3>RAMS</h3><p>Suitable risk assessments and method statements for relevant tasks and sites.</p></article>
 <article class="card"><h3>Health and safety</h3><p>Working practices aligned with relevant UK health and safety duties and HSE guidance.</p></article>
 <article class="card"><h3>Sensitive environments</h3><p>Site-specific safeguarding, access, vetting and hygiene arrangements.</p></article></div></div></section>
-<section class="sec alt"><div class="wrap"><h2>Our credentials</h2>{creds()}<p class="small center">Insurance cover limits and further accreditations are provided on request during contract discussions.</p></div></section>
-<section class="sec"><div class="wrap"><h2>Responsible cleaning</h2><p class="lead2">We aim to reduce unnecessary product use and waste through appropriate product selection, dosing and staff training. Our fleet includes 100% electric vans.</p></div></section>
+<section class="sec alt"><div class="wrap two"><div><p class="kicker">Quality assurance</p><h2>Quality you can measure. Service you can trust.</h2><p>Customer satisfaction is central to our approach. We use customer feedback, structured cleaning schedules, supervisory oversight and quality monitoring to understand our performance and identify opportunities for continuous improvement.</p><p>Our surveys assess cleaning quality, consistency, reliability, professionalism, communication, issue resolution and value for money. Exceptional service means listening to our clients, responding to their needs and continually improving the service we provide.</p><p class="small">One completed client survey recorded 5/5 overall satisfaction, 5/5 across all seven service categories and 10/10 likelihood to recommend. These results describe one respondent, not a company-wide average.</p></div>
+<aside class="panel"><h3>Client feedback</h3><p>“I am able to contact you easily and queries are answered promptly. There are rarely any issues, but if there are, they are rectified quickly and professionally. All of the team are friendly and go out of their way to accommodate me.”</p><p>“We always recommend you to all Clients that need a Cleaner.”</p><p class="small" style="color:#9fb0c6">Five Star Cleaners client, completed customer satisfaction survey</p></aside></div></section>
+<section class="sec"><div class="wrap"><p class="kicker">Credentials</p><h2>Our credentials</h2>{creds()}<p class="small center">Insurance cover limits and further accreditations are provided on request during contract discussions.</p><p class="center"><a class="btn btn-navy" href="/sustainability">Sustainability &amp; technology</a></p></div></section>
 <section class="sec alt"><div class="wrap"><p class="kicker">Why us</p><h2>Why choose Five Star Cleaners?</h2>{whygrid()}</div></section>{cta_band()}'''
-page("/quality-compliance", "Quality & Compliance", "COSHH, RAMS, health and safety, safeguarding and SafeContractor: how Five Star Cleaners delivers safe, compliant cleaning.", q)
+page("/quality-compliance", "Quality & Compliance", "COSHH, RAMS, health and safety and customer feedback: how Five Star Cleaners delivers safe, measurable, compliant cleaning.", q)
+
+# SUSTAINABILITY
+sus = phero("Cleaning responsibly. Protecting our environment.", "Sustainable commercial cleaning services in London.", "fleet", '<a href="/">Home</a> / Sustainability') + f'''
+<section class="sec"><div class="wrap two"><div><h2>Responsible cleaning</h2><p>We recognise our responsibility to minimise the environmental impact of cleaning whilst maintaining effective standards of cleanliness and hygiene. We incorporate environmentally conscious products, including the Diversey SURE range, where appropriate.</p><h3>Our priorities include</h3><ul class="ticks"><li>Plant-based and biodegradable formulations</li><li>Fragrance-free and low-VOC products where practicable</li><li>Recognised environmental certifications where available</li><li>Concentrated solutions and controlled dosing</li><li>Refillable containers and recycled packaging</li><li>Reusable microfibre technology</li></ul><p>We continually review our practices to identify opportunities to reduce environmental impact.</p>
+<h2 style="margin-top:1.4em">Technology-driven cleaning. Human-centred service.</h2><p>Five Star Cleaners combines professional cleaning expertise with digital operational management to deliver a structured, accountable and responsive service. Our centralised management systems support digital schedules, operative allocation, workload management, job completion monitoring, operational communication and management oversight. By integrating technology into our operations, we aim to improve consistency and accountability across multiple locations.</p></div>
+<aside class="panel"><h3>Talk to us</h3><p>Discuss how we can support your sustainability and reporting requirements.</p><a class="btn btn-gold" href="/contact?type=quote">Request a quote</a></aside></div></section>{cta_band()}'''
+page("/sustainability", "Sustainable Commercial Cleaning Services London", "Environmentally conscious cleaning and technology-driven service management from Five Star Cleaners, London.", sus, active="/quality-compliance")
 
 # CONTACT
-ph = f'<p><strong>Phone</strong><br><a href="tel:{CFG["phone"].replace(" ","")}">{CFG["phone"]}</a></p>' if CFG["phone"] else ""
-ar = f'<p><strong>Areas</strong><br>Commercial cleaning across {CFG["areas"]}. Contact us to discuss your premises and local team availability.</p>' if CFG["areas"] else "<p><strong>Areas</strong><br>Contact us to discuss your premises and local team availability.</p>"
-ct = f'''<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Contact</p><h1>Speak to our team</h1><p class="lead">Request a quote or arrange a site survey. Tell us about your premises and we will come back with a clear proposal.</p></div></section>
+ct = f'''<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Contact</p><h1>Speak to our team</h1><p class="lead">Request a proposal or arrange a site survey. Tell us about your premises and we will come back with a clear proposal.</p></div></section>
 <section class="sec"><div class="wrap two"><form class="form" data-subject="Commercial cleaning enquiry" id="enq"><h2>Commercial enquiry</h2>
-<div class="row"><label>Enquiry type<select name="Enquiry type" id="f-type"><option value="quote">Request a quote</option><option value="survey">Arrange a site survey</option><option value="speak">Speak to our team</option></select></label><label>Sector<select name="Sector" id="f-sector"><option value="">Select…</option>{"".join(f'<option value="{k}">{v["t"]}</option>' for k,v in SECTORS.items())}<option value="other">Other</option></select></label></div>
+<div class="row"><label>Enquiry type<select name="Enquiry type" id="f-type"><option value="quote">Request a proposal</option><option value="survey">Arrange a site survey</option><option value="speak">Speak to our team</option></select></label><label>Sector<select name="Sector" id="f-sector"><option value="">Select…</option>{"".join(f'<option value="{k}">{re.sub("&amp;","&",v["t"])}</option>' for k,v in SECTORS.items())}<option value="other">Other</option></select></label></div>
 <label>Service required<select name="Service" id="f-service"><option value="">Select…</option>{"".join(f'<option value="{k}">{v["t"]}</option>' for k,v in SERVICES.items())}</select></label>
 <div class="row"><label>Your name<input name="Name" required autocomplete="name"></label><label>Organisation<input name="Organisation" required autocomplete="organization"></label></div>
 <div class="row"><label>Email<input name="Email" type="email" required autocomplete="email"></label><label>Phone<input name="Phone" type="tel" autocomplete="tel"></label></div>
@@ -300,8 +336,8 @@ ct = f'''<section class="page-hero"><div class="wrap"><p class="crumbs"><a href=
 <label>Operating hours &amp; preferred cleaning times<input name="Hours" placeholder="e.g. Mon–Fri, cleaning after 6pm"></label>
 <label>Tell us about your requirements<textarea name="Details" rows="5"></textarea></label>
 <button class="btn btn-gold" type="submit">Send enquiry</button><p class="small form-note">This opens your email app with your details ready to send. Prefer residential? <a href="/residential-cleaning#book">Use the residential booking form</a>.</p></form>
-<aside class="panel"><h3>Contact details</h3><p><strong>Email</strong><br><a href="mailto:{CFG["email"]}">{CFG["email"]}</a></p>{ph}{ar}<p><strong>Reviews</strong><br><a href="{TP_URL}" target="_blank" rel="noopener">Read our Trustpilot reviews</a></p><img src="/assets/img/van.jpg" alt="" class="rounded" loading="lazy" width="400" height="533" style="max-height:260px;object-fit:cover;width:100%"></aside></div></section>'''
-page("/contact", "Contact", "Request a quote, arrange a site survey or speak to the Five Star Cleaners team.", ct)
+<aside class="panel"><h3>Contact details</h3><p><strong>Telephone</strong><br><a href="tel:{CFG["phone"].replace(" ","")}">{CFG["phone"]}</a></p><p><strong>Email</strong><br><a href="mailto:{CFG["email"]}">{CFG["email"]}</a></p><p><strong>Address</strong><br>{CFG["address_html"]}</p><p><strong>Service area</strong><br>{CFG["areas"]}. Contact us to discuss your premises and local team availability.</p><p><strong>Reviews</strong><br><a href="{TP_URL}" target="_blank" rel="noopener">Read our Trustpilot reviews</a></p><img src="/assets/img/van.jpg" alt="" class="rounded" loading="lazy" width="400" height="533" style="max-height:240px;object-fit:cover;width:100%;box-shadow:none"></aside></div></section>'''
+page("/contact", "Contact", "Request a proposal, arrange a site survey or speak to the Five Star Cleaners team in London. Tel 020 8064 3560.", ct)
 
 # 404
 os.makedirs(OUT, exist_ok=True)
@@ -309,7 +345,7 @@ nf = f'<section class="page-hero"><div class="wrap"><h1>Page not found</h1><p cl
 page("/404", "Page not found", "Page not found", nf)
 
 # sitemap
-urls = ["/"] + [p for _, p in NAV[1:]] + [f"/services/{k}" for k in SERVICES] + [f"/sectors/{k}" for k in SECTORS]
+urls = ["/"] + [p for _, p in NAV[1:]] + [f"/services/{k}" for k in SERVICES] + [f"/sectors/{k}" for k in SECTORS] + ["/sustainability"]
 open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f'<url><loc>{CFG["site_url"]}{u if u!="/" else ""}</loc></url>' for u in urls) + "</urlset>")
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {CFG['site_url']}/sitemap.xml\n")
 print("pages built")
