@@ -231,3 +231,5 @@ address{font-style:normal}
 .cs-card .im.wink{background:#0f0f2d}.cs-card .im.wink img{width:76%;height:auto;max-width:none;object-fit:contain}
 .cs-card h3{font-size:1.3rem}
 @media(max-width:1100px){.cs-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:640px){.cs-grid{grid-template-columns:1fr}}
+.people{margin:18px 0 40px}.people img{width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;object-position:50% 30%}
+.people figcaption{margin-top:12px;font-size:.92rem;color:var(--mut);border-left:2px solid var(--gold);padding-left:14px}
