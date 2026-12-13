@@ -233,3 +233,20 @@ address{font-style:normal}
 @media(max-width:1100px){.cs-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:640px){.cs-grid{grid-template-columns:1fr}}
 .people{margin:18px 0 40px}.people img{width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;object-position:50% 30%}
 .people figcaption{margin-top:12px;font-size:.92rem;color:var(--mut);border-left:2px solid var(--gold);padding-left:14px}
+
+/* v5: hero, proof strip, trustpilot stars, form status */
+.hero .bg{left:auto;right:0;width:62%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40%);mask-image:linear-gradient(90deg,transparent 0,#000 40%)}
+.hero::before{background:linear-gradient(90deg,rgba(0,22,48,1) 0%,rgba(0,22,48,.96) 38%,rgba(0,22,48,.12) 70%,rgba(0,22,48,0) 100%)}
+.hero-copy{max-width:600px}.hero h1{font-size:clamp(2.3rem,4.3vw,3.9rem)}
+.hero-links a{border-bottom:1px solid var(--gold)}
+.proof{background:var(--navy);color:#cdd7e5;border-top:1px solid rgba(204,142,3,.5)}
+.proof-in{display:grid;grid-template-columns:auto 1fr;gap:48px;align-items:center;padding-top:34px;padding-bottom:34px}
+.proof .sc{display:flex;flex-direction:column;gap:12px;align-items:flex-start}.proof .sc img{background:#fff;padding:8px 16px;height:54px;width:auto}.proof .sc span{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--gold-l)}
+.pq{margin:0;border-left:2px solid var(--gold);padding-left:32px}.pq blockquote{margin:0 0 12px;font-family:var(--serif);font-size:1.3rem;line-height:1.4;color:#fff}.pq figcaption{font-size:.9rem}.pq figcaption span{color:var(--gold-l)}.pq .go{color:#fff;margin-left:6px}
+.starlink{text-decoration:none;display:inline-block}
+.stars .off{color:rgba(255,255,255,.28)}.sec:not(.dark) .stars .off{color:#d9d3c3}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.form-status{padding:18px 22px;border-left:3px solid var(--gold);background:var(--alt);font-size:.98rem}
+.form-status.err{border-color:#b3261e;background:#fdecea}.form-status h3{margin:0 0 6px;font-size:1.4rem}.form-status p{margin:0 0 6px}
+.form button[disabled]{opacity:.6;cursor:progress}
+@media(max-width:900px){.hero .bg{width:100%;-webkit-mask-image:none;mask-image:none;opacity:.35}.hero::before{background:rgba(0,22,48,.55)}.proof-in{grid-template-columns:1fr;gap:26px}.pq{padding-left:20px}}

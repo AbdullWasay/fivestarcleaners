@@ -56,7 +56,7 @@ SECTORS = {
  "property": dict(t="Property & Estate Agency", h1="Cleaning services for estate agents and property managers", tag="Your Property. Your Reputation. Our Responsibility.", d="Professional cleaning for estate agents, landlords, letting agents and property management companies.", cta="Discover property cleaning", img="kitchen",
    body="In the property industry, first impressions matter. We provide professional property cleaning solutions designed to support estate agents, landlords, letting agents and property management companies. We understand the pressures of property handovers, changing schedules and demanding deadlines, and the importance of presenting properties to a high standard.",
    pts=["End-of-tenancy, pre-tenancy and pre-sale property cleaning","Deep cleaning and communal area cleaning","Scheduled contract cleaning","Responsive additional cleaning"],
-   extra="""<p>Through our established relationships with London estate agencies, we understand the importance of working around client requirements and supporting the property lifecycle. Whether you require an individual property clean or an ongoing partnership, we can develop a service tailored to your business. Speak to our team about becoming your preferred cleaning contractor.</p><p><a class="go" href="/case-studies#alex-matteo">Alex &amp; Matteo case study <i>&rarr;</i></a> &nbsp; <a class="go" href="/case-studies#kfh">KFH partnership profile <i>&rarr;</i></a></p>"""),
+   extra="""<p>Through our established relationships with London estate agencies, we understand the importance of working around client requirements and supporting the property lifecycle. Whether you require an individual property clean or an ongoing partnership, we can develop a service tailored to your business. Speak to our team about becoming your preferred cleaning contractor.</p><figure class="quote"><span class="stars">★★★★★</span><blockquote>“They&rsquo;re always so kind, attentive, and really listen to what you need. Super flexible with scheduling too, which makes everything so easy.”</blockquote><figcaption>Ayisha Shazzadur, Alex &amp; Matteo Estate Agents · Trustpilot, 19 March 2026</figcaption></figure><p><a class="go" href="/case-studies#alex-matteo">Alex &amp; Matteo case study <i>&rarr;</i></a> &nbsp; <a class="go" href="/case-studies#kfh">KFH partnership profile <i>&rarr;</i></a></p>"""),
  "healthcare": dict(t="Healthcare & Medical", h1="Healthcare cleaning &ndash; in development", tag="Supporting cleaner, safer healthcare environments", d="Healthcare cleaning is in development. Register your interest and we will keep you informed.", cta="Register your interest", img="supervisor", gated=True,
    body="We recognise that cleanliness within healthcare environments plays an important role in infection prevention, patient wellbeing, staff safety and public confidence. We are developing a healthcare cleaning offer built around professionalism, accountability, attention to detail and an understanding of the individual requirements of healthcare providers.",
    pts=["GP surgeries and medical centres","Dental practices and private healthcare clinics","Care homes, nursing homes and residential care facilities","Physiotherapy and rehabilitation centres","Community healthcare and mental health facilities"]),
@@ -93,6 +93,8 @@ REVIEWS = [("Fahimeh","Oct 2026","Absolutely brilliant service","Nithin and Shib
 
 def stars(n=5): return '<span class="stars" aria-label="%d out of 5 stars">%s</span>' % (n, "★"*n)
 
+def stars_score(): return '<span class="stars" aria-label="4.0 out of 5 stars">★★★★<span class="off">★</span></span>'
+
 def header(active):
     links = "".join('<a href="%s"%s>%s</a>' % (h, ' class="active" aria-current="page"' if h == active else "", t) for t, h in NAV)
     return f'''<a class="skip" href="#main">Skip to content</a>
@@ -103,7 +105,7 @@ def header(active):
 <nav id="nav" aria-label="Main">{links}<a class="btn btn-gold nav-cta" href="/contact?type=quote">Request a quote</a></nav>
 </div></header>'''
 
-def footer():
+def footer(badge=True):
     tel=CFG["phone"].replace(" ","")
     return f'''<footer class="site-footer"><div class="wrap grid4">
 <div><img src="/assets/img/02_FSC_Dark_Background_White_Gold.svg" alt="FSC Cleaning &amp; Facilities" width="140" height="101" loading="lazy">
@@ -113,7 +115,7 @@ def footer():
 <div><h3>Contact</h3><ul><li><a href="tel:{tel}">{CFG["phone"]}</a></li><li><a href="mailto:{CFG["email"]}">{CFG["email"]}</a></li><li><address>{CFG["address_html"]}</address></li><li>Serving {CFG["areas"]}</li></ul>
 <h3 style="margin-top:26px">Company</h3><ul><li><a href="/about-us">About us</a></li><li><a href="/case-studies">Case studies</a></li><li><a href="/quality-compliance">Quality &amp; compliance</a></li><li><a href="/sustainability">Sustainability</a></li></ul></div>
 </div>
-<div class="wrap badges"><img src="/assets/img/safecontractor.png" alt="SafeContractor" width="415" height="75" loading="lazy"><span>SafeContractor approved contractor</span></div>
+{'<div class="wrap badges"><img src="/assets/img/safecontractor.png" alt="SafeContractor" width="415" height="75" loading="lazy"><span>SafeContractor approved contractor</span></div>' if badge else ''}
 <div class="wrap legal"><span>© 2026 FSC Cleaning &amp; Facilities (Five Star Cleaners). All rights reserved.</span><a href="{TP_URL}" rel="noopener" target="_blank">Reviews on Trustpilot</a></div></footer>'''
 
 def page(path, title, desc, body, active=None, hero_img=None):
@@ -126,7 +128,7 @@ def page(path, title, desc, body, active=None, hero_img=None):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/style.css"><script type="application/ld+json">{{"@context":"https://schema.org","@type":"LocalBusiness","name":"Five Star Cleaners (FSC Cleaning & Facilities)","url":"{CFG["site_url"]}","telephone":"+442080643560","email":"{CFG["email"]}","areaServed":"London","address":{{"@type":"PostalAddress","streetAddress":"20 Damory House","addressLocality":"London","postalCode":"SE16 2EZ","addressCountry":"GB"}}}}</script></head><body>
 {header(active or path)}
 <main id="main">{body}</main>
-{footer()}
+{footer(path != "/")}
 <script src="/assets/site.js" defer></script></body></html>'''
     fp = os.path.join(OUT, path.strip("/"), "index.html") if path != "/" else os.path.join(OUT, "index.html")
     # flat files for cleanUrls: /about-us -> about-us.html (avoids trailing-slash redirects)
@@ -160,7 +162,7 @@ def stats():
 
 def review_cards(rs=REVIEWS):
     cards="".join(f'<figure class="rcard">{stars()}<blockquote>{esc(q)}</blockquote><figcaption><span class="av">{esc(n[0])}</span><span><strong>{esc(n)}</strong><small>{d} · {esc(t)}</small></span></figcaption></figure>' for n,d,t,q in rs)
-    return f'<div class="rev-wrap"><div class="rev-score"><strong>4.0</strong>{stars()}<span>“Great” · 21 reviews on Trustpilot</span><a class="go" href="{TP_URL}" target="_blank" rel="noopener">Read all reviews <i>→</i></a></div><div class="rev-grid">{cards}</div></div>'
+    return f'<div class="rev-wrap"><div class="rev-score"><strong>4.0</strong><a class="starlink" href="{TP_URL}" target="_blank" rel="noopener" aria-label="View our Trustpilot profile">{stars_score()}</a><span>“Great” · 21 reviews on Trustpilot</span><a class="go" href="{TP_URL}" target="_blank" rel="noopener">Read all reviews <i>→</i></a></div><div class="rev-grid">{cards}</div></div>'
 def _old_review_cards(rs=REVIEWS):
     return '<div class="cards c3">' + "".join(f'<figure class="card review">{stars()}<blockquote>“{esc(q)}”</blockquote><figcaption><strong>{esc(n)}</strong> · {d}<br><small>{esc(t)}</small></figcaption></figure>' for n, d, t, q in rs) + "</div>" + f'<p class="center small">Genuine customer reviews from <a href="{TP_URL}" target="_blank" rel="noopener">Trustpilot</a>. Rated 4.0 “Great” from 21 reviews.</p>'
 
@@ -180,14 +182,15 @@ def cs_cards():
 
 # ---------------- pages ----------------
 # HOME
-home = f'''<section class="hero"><img class="bg" src="/assets/img/team-meeting.jpg" alt="An FSC team member meeting a client over coffee" width="1536" height="1024" fetchpriority="high" style="object-position:70% 40%"><div class="wrap"><div class="hero-copy">
+home = f'''<section class="hero"><img class="bg" src="/assets/img/team-meeting.jpg" alt="An FSC team member meeting a client over coffee" width="1536" height="1024" fetchpriority="high"><div class="wrap"><div class="hero-copy">
 <p class="eyebrow">Professional cleaning across London</p>
 <h1>Exceptional Cleaning.<br><em>Trusted Partnerships.</em></h1>
-<p class="lead">Professional cleaning solutions for businesses, educational establishments and property professionals across London. We are also developing tailored healthcare cleaning solutions.</p>
+<p class="lead">Professional cleaning solutions for businesses, educational establishments and property professionals across London.</p>
 <p class="tagline">Professional standards. Measurable performance. Lasting relationships.</p>
-<div class="cta-row"><a class="btn btn-gold" href="/contact?type=quote">Request a Proposal</a><a class="btn btn-ghost-light" href="/sectors">Explore Our Sectors</a></div>
-<p class="hero-links"><a href="/contact?type=survey">Arrange a site survey</a><a href="/contact">Speak to our team</a><a href="/residential-cleaning">Book residential cleaning</a></p></div></div></section>
-<section class="strip"><div class="wrap strip-in"><span>Serving London</span><span>COSHH-aware working</span><span>DBS checks where required &amp; eligible</span><span>Trustpilot 4.0 · “Great”</span><span>Named contact for every site</span></div></section>
+<div class="cta-row"><a class="btn btn-gold" href="/contact?type=quote">Request a Quote</a><a class="btn btn-ghost-light" href="/contact?type=survey">Arrange a Site Survey</a></div>
+<p class="hero-links"><a href="/residential-cleaning">Looking for a home clean? Book residential cleaning &rarr;</a></p></div></div></section>
+<section class="proof"><div class="wrap proof-in"><div class="sc"><img src="/assets/img/safecontractor.png" alt="SafeContractor" width="415" height="75"><span>SafeContractor approved contractor</span></div>
+<figure class="pq"><blockquote>&ldquo;We have continued to retain their services due to the consistent quality of their work, reliability, professionalism and commitment to meeting the needs of our nursery.&rdquo;</blockquote><figcaption><strong>Mr Iyiola Ajala</strong>, Nursery Overseer, God&rsquo;s Grace Day Care Nursery<br><span>Contract renewed &middot; emergency cleans &middot; short-notice cover</span> &nbsp;<a class="go" href="/case-studies#gods-grace">Read the case study <i>&rarr;</i></a></figcaption></figure></div></section>
 <section class="sec"><div class="wrap split"><div><p class="kicker">About us</p><h2>More than a cleaning company. Your trusted cleaning partner.</h2><p>Five Star Cleaners provides tailored professional cleaning solutions to businesses, educational establishments, estate agents, property managers and residential clients across London. We combine experienced cleaning professionals, structured operational management, quality assurance and a customer-focused approach to deliver reliable and consistent services.</p><p>Our business is built on long-term relationships, accountability and a commitment to maintaining high standards. From daily contract cleaning to responsive property cleaning, we develop solutions that align with your environment, operational needs and expectations.</p><a class="btn btn-navy" href="/about-us">About Five Star Cleaners</a></div><img class="rounded" src="/assets/img/supervisor.jpg" alt="An FSC team member with a clipboard in a modern office" loading="lazy" width="800" height="600" style="aspect-ratio:4/3;object-position:30% 30%"></div></section>
 <section id="services" class="sec alt"><div class="wrap"><p class="kicker">Services</p><h2>Explore our exceptional services</h2><p class="lead2">Discover cleaning solutions for your premises, from regular contract cleaning to planned deep cleaning.</p>
 {svc_rows()}</div></section>
@@ -198,7 +201,7 @@ home = f'''<section class="hero"><img class="bg" src="/assets/img/team-meeting.j
 <section class="sec alt"><div class="wrap"><p class="kicker">At a glance</p><h2>Trusted across London</h2><p class="lead2">Long-standing client partnerships and genuine customer feedback.</p>{stats()}</div></section>
 <section class="sec"><div class="wrap"><p class="kicker">Why us</p><h2>Why choose Five Star Cleaners?</h2>{whygrid()}</div></section>
 <section class="sec alt"><div class="wrap two"><div><p class="kicker">Compliance</p><h2>A compliance-first approach</h2><p class="lead2">We work with customers to understand their site requirements and agree safe working arrangements before cleaning begins.</p><a class="btn btn-navy" href="/quality-compliance">Quality &amp; compliance</a></div><ul class="ticks"><li><strong>COSHH</strong> – safe use, dilution and storage of cleaning products, supported by risk assessments and staff training.</li><li><strong>RAMS</strong> – suitable risk assessments and method statements for relevant tasks and sites.</li><li><strong>Health and safety</strong> – working practices aligned with relevant UK health and safety duties and HSE guidance.</li><li><strong>Sensitive environments</strong> – site-specific safeguarding, access, vetting and hygiene arrangements.</li></ul></div></section>
-<section class="sec"><div class="wrap"><p class="kicker">Reviews</p><h2>What our customers say</h2>{review_cards(REVIEWS[:3])}</div></section>
+<section class="sec"><div class="wrap"><p class="kicker">Reviews</p><h2>What our customers say</h2>{review_cards(REVIEWS[:4])}</div></section>
 <section class="sec alt"><div class="wrap center"><h2 style="margin-left:auto;margin-right:auto">Looking for a home clean?</h2><p class="lead2" style="margin:0 auto 1.6em">We also provide trusted residential cleaning, including regular cleans, deep cleans, end-of-tenancy and move-in cleans.</p><a class="btn btn-gold" href="/residential-cleaning">Book residential cleaning</a></div></section>
 {cta_band()}'''
 page("/", "Professional Cleaning Company London", "Five Star Cleaners provides professional commercial, nursery and property cleaning services across London. Reliable cleaning solutions tailored to your business. Request a quote.", home)
@@ -209,12 +212,12 @@ res = phero("Residential cleaning you can rely on", "Friendly, thorough home cle
 <section class="sec"><div class="wrap"><h2>Our residential services</h2><div class="cards c3">{"".join(f'<article class="card"><h3>{t}</h3><p>{d}</p></article>' for t,d in res_svcs)}</div></div></section>
 <section class="sec alt"><div class="wrap"><h2>What residential customers say</h2>{review_cards()}</div></section>
 <section id="book" class="sec"><div class="wrap narrow"><h2>Book residential cleaning</h2><p class="lead2">Tell us about your home and we will confirm availability and a price.</p>
-<form class="form" data-subject="Residential cleaning booking"><input type="hidden" name="Enquiry type" value="Residential booking">
+<form class="form" data-subject="Residential cleaning booking"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="Enquiry type" value="Residential booking">
 <div class="row"><label>Full name<input name="Name" required autocomplete="name"></label><label>Phone<input name="Phone" type="tel" required autocomplete="tel"></label></div>
 <div class="row"><label>Email<input name="Email" type="email" required autocomplete="email"></label><label>Postcode<input name="Postcode" required autocomplete="postal-code"></label></div>
 <div class="row"><label>Service<select name="Service"><option>Regular home cleaning</option><option>Deep cleaning</option><option>End of tenancy</option><option>Move-in cleaning</option><option>Probate / clearance clean</option><option>Post-build clean</option></select></label><label>Preferred date<input name="Preferred date" type="date"></label></div>
 <div class="row"><label>Bedrooms<select name="Bedrooms"><option>Studio</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5+</option></select></label><label>Bathrooms<select name="Bathrooms"><option>1</option><option>2</option><option>3+</option></select></label></div>
-<label>Anything else we should know?<textarea name="Notes" rows="4"></textarea></label><button class="btn btn-gold" type="submit">Send booking request</button><p class="small form-note">This opens your email app with your details ready to send.</p></form></div></section>'''
+<label>Anything else we should know?<textarea name="Notes" rows="4"></textarea></label><button class="btn btn-gold" type="submit">Send booking request</button><p class="small form-note">We will reply as soon as we can. Prefer to talk? Call <a href="tel:{CFG["phone"].replace(" ","")}">{CFG["phone"]}</a> or email <a href="mailto:{CFG["email"]}">{CFG["email"]}</a>.</p></form></div></section>'''
 page("/residential-cleaning", "Residential Cleaning", "Book trusted residential cleaning: regular, deep, end-of-tenancy, move-in and probate cleans. Rated Great on Trustpilot.", res)
 
 # COMMERCIAL
@@ -318,7 +321,7 @@ page("/sustainability", "Sustainable Commercial Cleaning Services London", "Envi
 
 # CONTACT
 ct = f'''<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Contact</p><h1>Speak to our team</h1><p class="lead">Request a proposal or arrange a site survey. Tell us about your premises and we will come back with a clear proposal.</p></div></section>
-<section class="sec"><div class="wrap two"><form class="form" data-subject="Website enquiry" id="enq"><h2>Enquiries</h2>
+<section class="sec"><div class="wrap two"><form class="form" data-subject="Website enquiry" id="enq"><h2>Enquiries</h2><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="row"><label>Enquiry type<select name="Enquiry type" id="f-type"><option value="quote">Request a proposal</option><option value="survey">Arrange a site survey</option><option value="speak">Speak to our team</option></select></label><label>Sector<select name="Sector" id="f-sector"><option value="">Select…</option>{"".join(f'<option value="{k}">{re.sub("&amp;","&",v["t"])}</option>' for k,v in SECTORS.items())}<option value="other">Other</option></select></label></div>
 <label>Service required<select name="Service" id="f-service"><option value="">Select…</option>{"".join(f'<option value="{k}">{v["t"]}</option>' for k,v in SERVICES.items())}</select></label>
 <div class="row"><label>Your name<input name="Name" required autocomplete="name"></label><label>Organisation<input name="Organisation" required autocomplete="organization"></label></div>
@@ -326,7 +329,7 @@ ct = f'''<section class="page-hero"><div class="wrap"><p class="crumbs"><a href=
 <div class="row"><label>Premises postcode<input name="Postcode" autocomplete="postal-code"></label><label>Approx. floor area / sites<input name="Size" placeholder="e.g. 1,500 m², 3 sites"></label></div>
 <label>Operating hours &amp; preferred cleaning times<input name="Hours" placeholder="e.g. Mon–Fri, cleaning after 6pm"></label>
 <label>Tell us about your requirements<textarea name="Details" rows="5"></textarea></label>
-<button class="btn btn-gold" type="submit">Send enquiry</button><p class="small form-note">This opens your email app with your details ready to send. Prefer residential? <a href="/residential-cleaning#book">Use the residential booking form</a>.</p></form>
+<button class="btn btn-gold" type="submit">Send enquiry</button><p class="small form-note">We will reply as soon as we can. Prefer to talk? Call <a href="tel:{CFG["phone"].replace(" ","")}">{CFG["phone"]}</a> or email <a href="mailto:{CFG["email"]}">{CFG["email"]}</a>. Looking for a home clean? <a href="/residential-cleaning#book">Use the residential booking form</a>.</p></form>
 <aside class="panel"><h3>Contact details</h3><p><strong>Telephone</strong><br><a href="tel:{CFG["phone"].replace(" ","")}">{CFG["phone"]}</a></p><p><strong>Email</strong><br><a href="mailto:{CFG["email"]}">{CFG["email"]}</a></p><p><strong>Address</strong><br>{CFG["address_html"]}</p><p><strong>Service area</strong><br>{CFG["areas"]}. Contact us to discuss your premises and local team availability.</p><p><strong>Reviews</strong><br><a href="{TP_URL}" target="_blank" rel="noopener">Read our Trustpilot reviews</a></p><img src="/assets/img/van.jpg" alt="" class="rounded" loading="lazy" width="400" height="533" style="max-height:240px;object-fit:cover;width:100%;box-shadow:none"></aside></div></section>'''
 page("/contact", "Contact", "Request a proposal, arrange a site survey or speak to the Five Star Cleaners team in London. Tel 020 8064 3560.", ct)
 
