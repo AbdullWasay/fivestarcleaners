@@ -317,7 +317,7 @@ page("/sustainability", "Sustainable Commercial Cleaning Services London", "Envi
 
 # CONTACT
 ct = f'''<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="/">Home</a> / Contact</p><h1>Speak to our team</h1><p class="lead">Request a proposal or arrange a site survey. Tell us about your premises and we will come back with a clear proposal.</p></div></section>
-<section class="sec"><div class="wrap two"><form class="form" data-subject="Commercial cleaning enquiry" id="enq"><h2>Commercial enquiry</h2>
+<section class="sec"><div class="wrap two"><form class="form" data-subject="Website enquiry" id="enq"><h2>Enquiries</h2>
 <div class="row"><label>Enquiry type<select name="Enquiry type" id="f-type"><option value="quote">Request a proposal</option><option value="survey">Arrange a site survey</option><option value="speak">Speak to our team</option></select></label><label>Sector<select name="Sector" id="f-sector"><option value="">Select…</option>{"".join(f'<option value="{k}">{re.sub("&amp;","&",v["t"])}</option>' for k,v in SECTORS.items())}<option value="other">Other</option></select></label></div>
 <label>Service required<select name="Service" id="f-service"><option value="">Select…</option>{"".join(f'<option value="{k}">{v["t"]}</option>' for k,v in SERVICES.items())}</select></label>
 <div class="row"><label>Your name<input name="Name" required autocomplete="name"></label><label>Organisation<input name="Organisation" required autocomplete="organization"></label></div>
