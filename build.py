@@ -9,6 +9,9 @@ CFG = dict(
     phone="020 8064 3560",
     address_html="20 Damory House, London, SE16 2EZ",
     areas="London",
+    # Paste the Business Unit ID from Trustpilot (Integrations > TrustBox > copy code > data-businessunit-id)
+    # to switch the reviews to the live Trustpilot widget. None = use the saved reviews below.
+    trustbox_id=None,
     site_url="https://fivestarcleaners.vercel.app",   # change to the live domain
 )
 TP_URL = "https://uk.trustpilot.com/review/fivestarcleaners.uk"
@@ -131,7 +134,7 @@ def page(path, title, desc, body, active=None, hero_img=None):
 {header(active or path)}
 <main id="main">{body}</main>
 {footer(path != "/")}
-<script src="/assets/site.js" defer></script></body></html>'''
+{'<script async src="https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js"></script>' if "trustpilot-widget" in body else ""}<script src="/assets/site.js" defer></script></body></html>'''
     fp = os.path.join(OUT, path.strip("/"), "index.html") if path != "/" else os.path.join(OUT, "index.html")
     # flat files for cleanUrls: /about-us -> about-us.html (avoids trailing-slash redirects)
     if path != "/":
@@ -162,7 +165,17 @@ def stats():
     items=[(CFG["areas"],"Area served"),("Since 2022","Ongoing client partnerships"),(f"{TP_SCORE} / 5",f"Trustpilot TrustScore ({TP_COUNT} reviews)"),(f"{TP_FIVE}%","Of Trustpilot reviews are 5-star")]
     return '<div class="stats">' + "".join(f'<div><strong>{v}</strong><span>{l}</span></div>' for v, l in items) + '</div>'
 
+def trustbox(rs):
+    # Official Trustpilot TrustBox: always up to date, shows every review, links to the live profile.
+    carousel = len(rs) <= 4
+    tmpl, height = ("53aa8912dec7e10d38f59f36", "260px") if carousel else ("539ad60defb9600b94d7df2c", "700px")
+    return (f'<div class="tp-live"><div class="trustpilot-widget" data-locale="en-GB" data-template-id="{tmpl}" '
+            f'data-businessunit-id="{CFG["trustbox_id"]}" data-style-height="{height}" data-style-width="100%" '
+            f'data-theme="light" data-stars="1,2,3,4,5" data-review-languages="en">'
+            f'<a href="{TP_URL}" target="_blank" rel="noopener">Read our reviews on Trustpilot</a></div></div>')
+
 def review_cards(rs=REVIEWS):
+    if CFG["trustbox_id"]: return trustbox(rs)
     cards="".join(f'<figure class="rcard">{stars()}<blockquote>{esc(q)}</blockquote><figcaption><span class="av">{esc(n[0])}</span><span><strong>{esc(n)}</strong><small>{d} · {esc(t)}</small></span></figcaption></figure>' for n,d,t,q in rs)
     return f'<div class="rev-wrap"><div class="rev-score"><strong>{TP_SCORE}</strong><a class="starlink" href="{TP_URL}" target="_blank" rel="noopener" aria-label="View our Trustpilot profile">{stars_score()}</a><span>“Great” · {TP_COUNT} reviews on Trustpilot</span><a class="go" href="{TP_URL}" target="_blank" rel="noopener">Read all reviews <i>→</i></a></div><div class="rev-grid">{cards}</div></div>'
 def _old_review_cards(rs=REVIEWS):
