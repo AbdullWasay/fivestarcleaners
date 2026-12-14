@@ -47,7 +47,8 @@ module.exports = async (req, res) => {
       console.error("Resend error", r.status, await r.text());
       return res.status(502).json({ error: "send_failed" });
     }
-    return res.status(200).json({ ok: true });
+    const sent = await r.json().catch(() => ({}));
+    return res.status(200).json({ ok: true, id: sent.id });
   } catch (e) {
     console.error("Enquiry send failed", e);
     return res.status(502).json({ error: "send_failed" });

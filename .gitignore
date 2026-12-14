@@ -2,3 +2,5 @@ _source/
 .DS_Store
 .vercel
 updatesrequired.zip
+.env
+.env.*

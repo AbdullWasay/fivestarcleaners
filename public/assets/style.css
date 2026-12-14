@@ -250,3 +250,6 @@ address{font-style:normal}
 .form-status.err{border-color:#b3261e;background:#fdecea}.form-status h3{margin:0 0 6px;font-size:1.4rem}.form-status p{margin:0 0 6px}
 .form button[disabled]{opacity:.6;cursor:progress}
 @media(max-width:900px){.hero .bg{width:100%;-webkit-mask-image:none;mask-image:none;opacity:.35}.hero::before{background:rgba(0,22,48,.55)}.proof-in{grid-template-columns:1fr;gap:26px}.pq{padding-left:20px}}
+.extras{border:0;padding:0;margin:0;display:grid;gap:10px}.extras legend{padding:0;margin-bottom:8px;font-weight:600;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--navy)}
+.chk{display:flex;align-items:center;gap:12px;font-weight:400;font-size:1rem;letter-spacing:0;text-transform:none;color:var(--ink);padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:20px;height:20px;padding:0;accent-color:var(--gold);flex:none}

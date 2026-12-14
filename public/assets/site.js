@@ -23,7 +23,7 @@ document.querySelectorAll('form.form').forEach(function (f) {
     e.preventDefault();
     var btn = f.querySelector('button[type=submit]'), label = btn.textContent;
     var fields = {}, website = '';
-    new FormData(f).forEach(function (v, k) { if (k === 'website') website = v; else if (v) fields[k] = v; });
+    new FormData(f).forEach(function (v, k) { if (k === 'website') website = v; else if (v) fields[k] = fields[k] ? fields[k] + ', ' + v : v; });
     var subject = f.dataset.subject;
     btn.disabled = true; btn.textContent = 'Sending…'; status.hidden = true; status.className = 'form-status';
     fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject: subject, fields: fields, website: website }) })

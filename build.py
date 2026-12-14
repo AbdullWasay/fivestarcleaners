@@ -12,6 +12,8 @@ CFG = dict(
     site_url="https://fivestarcleaners.vercel.app",   # change to the live domain
 )
 TP_URL = "https://uk.trustpilot.com/review/fivestarcleaners.uk"
+# Checked against the live profile on 2026-12-14: TrustScore 4.0 "Great", 21 reviews, 81% five-star.
+TP_SCORE, TP_COUNT, TP_FIVE = "4.0", 21, 81
 
 def esc(s): return html.escape(s, quote=True)
 
@@ -32,7 +34,7 @@ SERVICES = {
    intro="Planned, thorough cleaning that goes beyond the daily routine, ideal for holiday periods, seasonal resets or after a busy period of use.",
    inc=["Machine scrubbing and floor restoration","Carpet and upholstery cleaning","Detailed washroom and kitchen descale and sanitise","High-level and hard-to-reach dusting","Wall, door and fixture cleaning","One-off or scheduled periodic programmes"],
    ben=["Planned around closures and holidays","Restores worn or heavily used areas","Can be combined with a regular contract"]),
- "property-cleaning": dict(t="Property cleaning", d="Prepare properties for their next occupants with cleaning tailored to handover requirements.", cta="Request a quote", img="fleet",
+ "property-cleaning": dict(t="Property cleaning", d="Prepare properties for their next occupants with cleaning tailored to handover requirements.", cta="Explore Property Cleaning", page_cta="Request a quote",
    intro="For landlords, agents and property managers: end-of-tenancy, handover and communal-area cleaning to the standard your next occupants expect.",
    inc=["End-of-tenancy and handover cleans","Communal areas, stairwells and entrances","Post-refurbishment and builders cleans","Probate and clearance cleans","Void property preparation","Checklist-based completion"],
    ben=["Quick turnaround between occupants","Consistent standards across a portfolio","Clear, itemised scope"]),
@@ -157,12 +159,12 @@ def _old_whygrid(items=WHY):
     return '<div class="cards c4">' + "".join(f'<article class="card why"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#CC8E03" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{ic}"/></svg><h3>{t}</h3><p>{d}</p></article>' for t, d, ic in items) + "</div>"
 
 def stats():
-    items=[(CFG["areas"],"Area served"),("Since 2022","Ongoing client partnerships"),("4.0 / 5","Trustpilot TrustScore (21 reviews)"),("81%","Of Trustpilot reviews are 5-star")]
+    items=[(CFG["areas"],"Area served"),("Since 2022","Ongoing client partnerships"),(f"{TP_SCORE} / 5",f"Trustpilot TrustScore ({TP_COUNT} reviews)"),(f"{TP_FIVE}%","Of Trustpilot reviews are 5-star")]
     return '<div class="stats">' + "".join(f'<div><strong>{v}</strong><span>{l}</span></div>' for v, l in items) + '</div>'
 
 def review_cards(rs=REVIEWS):
     cards="".join(f'<figure class="rcard">{stars()}<blockquote>{esc(q)}</blockquote><figcaption><span class="av">{esc(n[0])}</span><span><strong>{esc(n)}</strong><small>{d} · {esc(t)}</small></span></figcaption></figure>' for n,d,t,q in rs)
-    return f'<div class="rev-wrap"><div class="rev-score"><strong>4.0</strong><a class="starlink" href="{TP_URL}" target="_blank" rel="noopener" aria-label="View our Trustpilot profile">{stars_score()}</a><span>“Great” · 21 reviews on Trustpilot</span><a class="go" href="{TP_URL}" target="_blank" rel="noopener">Read all reviews <i>→</i></a></div><div class="rev-grid">{cards}</div></div>'
+    return f'<div class="rev-wrap"><div class="rev-score"><strong>{TP_SCORE}</strong><a class="starlink" href="{TP_URL}" target="_blank" rel="noopener" aria-label="View our Trustpilot profile">{stars_score()}</a><span>“Great” · {TP_COUNT} reviews on Trustpilot</span><a class="go" href="{TP_URL}" target="_blank" rel="noopener">Read all reviews <i>→</i></a></div><div class="rev-grid">{cards}</div></div>'
 def _old_review_cards(rs=REVIEWS):
     return '<div class="cards c3">' + "".join(f'<figure class="card review">{stars()}<blockquote>“{esc(q)}”</blockquote><figcaption><strong>{esc(n)}</strong> · {d}<br><small>{esc(t)}</small></figcaption></figure>' for n, d, t, q in rs) + "</div>" + f'<p class="center small">Genuine customer reviews from <a href="{TP_URL}" target="_blank" rel="noopener">Trustpilot</a>. Rated 4.0 “Great” from 21 reviews.</p>'
 
@@ -170,7 +172,7 @@ def creds():
     return '''<div class="creds"><div class="cred"><strong>COSHH</strong><span>Safe use, dilution and storage of products</span></div>
 <div class="cred"><strong>DBS</strong><span>Checks arranged where required and eligible</span></div>
 <div class="cred"><strong>Insured</strong><span>Details provided during contract discussions</span></div>
-<div class="cred"><strong>4.0 / 5</strong><span>Trustpilot &ldquo;Great&rdquo; from 21 reviews</span></div></div>'''
+<div class="cred"><strong>{TP_SCORE} / 5</strong><span>Trustpilot &ldquo;Great&rdquo; from {TP_COUNT} reviews</span></div></div>'''
 
 def cs_cards():
     return f'''<div class="cs-grid">
@@ -210,13 +212,15 @@ page("/", "Professional Cleaning Company London", "Five Star Cleaners provides p
 res_svcs = [("Regular home cleaning","Weekly or fortnightly cleans to keep your home fresh."),("Deep cleaning","A thorough top-to-bottom clean, ideal for a seasonal reset."),("End of tenancy","Handover cleaning to help meet inventory and agent requirements."),("Move-in cleaning","Start in a clean, fresh home before the boxes arrive."),("Probate and clearance cleans","Careful, thorough cleaning of properties after bereavement or clearance."),("Post-build and refurbishment","Remove dust and debris after builders have finished.")]
 res = phero("Residential cleaning you can rely on", "Friendly, thorough home cleaning from a team our customers rate “Great” on Trustpilot. Cleaners bring their own products and equipment.", "kitchen", '<a href="/">Home</a> / Residential', '<a class="btn btn-gold" href="#book">Book residential cleaning</a><a class="btn btn-ghost-light" href="'+TP_URL+'" target="_blank" rel="noopener">Read our reviews</a>') + f'''
 <section class="sec"><div class="wrap"><h2>Our residential services</h2><div class="cards c3">{"".join(f'<article class="card"><h3>{t}</h3><p>{d}</p></article>' for t,d in res_svcs)}</div></div></section>
-<section class="sec alt"><div class="wrap"><h2>What residential customers say</h2>{review_cards()}</div></section>
+<section class="sec alt"><div class="wrap"><p class="kicker">Optional extras</p><h2>Add an extra to any clean</h2><p class="lead2">Carpet, upholstery and mattress cleaning are available as optional extras. Select them in the booking form below and we will confirm availability and pricing with your quote.</p><div class="cards c3"><article class="card"><h3>Carpet cleaning</h3><p>Refresh carpets and rugs while we are already at your home.</p></article><article class="card"><h3>Upholstery cleaning</h3><p>Sofas, armchairs and other fabric furniture, cleaned as an add-on.</p></article><article class="card"><h3>Mattress cleaning</h3><p>Freshen up your mattresses as part of a regular, deep or move-in clean.</p></article></div></div></section>
+<section class="sec"><div class="wrap"><h2>What residential customers say</h2>{review_cards()}</div></section>
 <section id="book" class="sec"><div class="wrap narrow"><h2>Book residential cleaning</h2><p class="lead2">Tell us about your home and we will confirm availability and a price.</p>
 <form class="form" data-subject="Residential cleaning booking"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="Enquiry type" value="Residential booking">
 <div class="row"><label>Full name<input name="Name" required autocomplete="name"></label><label>Phone<input name="Phone" type="tel" required autocomplete="tel"></label></div>
 <div class="row"><label>Email<input name="Email" type="email" required autocomplete="email"></label><label>Postcode<input name="Postcode" required autocomplete="postal-code"></label></div>
 <div class="row"><label>Service<select name="Service"><option>Regular home cleaning</option><option>Deep cleaning</option><option>End of tenancy</option><option>Move-in cleaning</option><option>Probate / clearance clean</option><option>Post-build clean</option></select></label><label>Preferred date<input name="Preferred date" type="date"></label></div>
 <div class="row"><label>Bedrooms<select name="Bedrooms"><option>Studio</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5+</option></select></label><label>Bathrooms<select name="Bathrooms"><option>1</option><option>2</option><option>3+</option></select></label></div>
+<fieldset class="extras"><legend>Optional extras</legend><label class="chk"><input type="checkbox" name="Optional extras" value="Carpet cleaning"> Carpet cleaning</label><label class="chk"><input type="checkbox" name="Optional extras" value="Upholstery cleaning"> Upholstery cleaning</label><label class="chk"><input type="checkbox" name="Optional extras" value="Mattress cleaning"> Mattress cleaning</label></fieldset>
 <label>Anything else we should know?<textarea name="Notes" rows="4"></textarea></label><button class="btn btn-gold" type="submit">Send booking request</button><p class="small form-note">We will reply as soon as we can. Prefer to talk? Call <a href="tel:{CFG["phone"].replace(" ","")}">{CFG["phone"]}</a> or email <a href="mailto:{CFG["email"]}">{CFG["email"]}</a>.</p></form></div></section>'''
 page("/residential-cleaning", "Residential Cleaning", "Book trusted residential cleaning: regular, deep, end-of-tenancy, move-in and probate cleans. Rated Great on Trustpilot.", res)
 
@@ -231,9 +235,9 @@ page("/commercial-cleaning", "Commercial Cleaning", "Commercial cleaning tailore
 # SERVICE PAGES
 for k, v in SERVICES.items():
     others = "".join(f'<a href="/services/{a}">{b["t"]}</a>' for a, b in SERVICES.items() if a != k)
-    b = phero(v["t"], v["d"], v["img"], f'<a href="/">Home</a> / <a href="/commercial-cleaning">Commercial</a> / {v["t"]}', f'<a class="btn btn-gold" href="/contact?type=quote&amp;service={k}">{v["cta"]}</a>') + f'''
+    b = phero(v["t"], v["d"], v["img"], f'<a href="/">Home</a> / <a href="/commercial-cleaning">Commercial</a> / {v["t"]}', f'<a class="btn btn-gold" href="/contact?type=quote&amp;service={k}">{v.get("page_cta", v["cta"])}</a>') + f'''
 <section class="sec"><div class="wrap two"><div><h2>About this service</h2><p>{v["intro"]}</p><h3>What can be included</h3><ul class="ticks">{"".join(f"<li>{i}</li>" for i in v["inc"])}</ul></div>
-<aside class="panel"><h3>Benefits</h3><ul class="ticks">{"".join(f"<li>{i}</li>" for i in v["ben"])}</ul><h3>How to enquire</h3><p>Request a quote or arrange a site survey. We will agree scope, frequency and standards with you.</p><a class="btn btn-gold" href="/contact?type=quote&amp;service={k}">{v["cta"]}</a></aside></div></section>
+<aside class="panel"><h3>Benefits</h3><ul class="ticks">{"".join(f"<li>{i}</li>" for i in v["ben"])}</ul><h3>How to enquire</h3><p>Request a quote or arrange a site survey. We will agree scope, frequency and standards with you.</p><a class="btn btn-gold" href="/contact?type=quote&amp;service={k}">{v.get("page_cta", v["cta"])}</a></aside></div></section>
 <section class="sec alt"><div class="wrap"><h2>Other services</h2><div class="chips">{others}</div></div></section>{cta_band()}'''
     page(f"/services/{k}", v["t"], v["d"], b, active="/commercial-cleaning")
 

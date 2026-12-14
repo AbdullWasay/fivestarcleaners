@@ -1,2 +1,4 @@
 _source
 build.py
+.env
+.env.*
